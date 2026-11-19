@@ -1,0 +1,50 @@
+# Roadmap de implementación
+
+Sprints de dos semanas para dos personas. La disponibilidad semanal y la fecha de salida se acuerdan al comenzar. Modelo de capacidad inicial de 7 sprints para el MVP, unas 14 semanas desde el inicio si ambos colaboran con continuidad. A tiempo parcial o con aprobaciones externas pendientes, considerar 16–20 semanas como rango de trabajo, sujeto a reestimación tras S2. Los módulos avanzados se ordenan por valor observado del piloto.
+
+## Definición de terminado común
+
+Cada sprint entrega PR revisado por la otra persona, historias verificadas en demo, CI verde y documentación actualizada. Los cambios de esquema prueban creación y actualización desde el esquema anterior. Se registran evidencias, riesgos y criterios pendientes. La salida comercial de S7 incorpora las puertas legales, operativas y financieras.
+
+| Sprint | Objetivo e historias | RF y dependencias | Trabajo y entregable | Aceptación y pruebas |
+|---|---|---|---|---|
+| S1 · Base y acuerdos | Como equipo, quiero una app reproducible. Como propietario, quiero saber qué falta para cobrar y entregar. | RNF-02, 03 y 04. Stack aprobado. Iniciar altas de pasarela, correo y hosting. | Inicializar Git y Next, fijar versiones y scripts, PostgreSQL dev, CI, demo, prueba de auth y transacción. Validar visualmente una ficha móvil. | Segundo desarrollador reproduce build y migración. Demo usa datos sintéticos. La prueba de rol revocable y sesión se documenta. |
+| S2 · Catálogo e inventario | Como visitante, quiero buscar y elegir variante. Como propietario, quiero publicar productos y ver existencias. | RF-01, RF-02, RF-08. S1, taxonomía, ejemplos de SKU e imágenes de prueba. | Modelo de catálogo, precio y stock, gestión inicial de catálogo con acceso restringido, listado, filtros, ficha y carga de imágenes. | Variantes y slugs no se duplican. UI invitada filtra y muestra datos correctos en móvil. Integración de imágenes, paginación y archivo. Si se retrasa la identidad, usar fixture de actor solo en tests y completar acceso administrativo en S3. |
+| S3 · Identidad y carrito | Como comprador, quiero crear una cuenta y mantener mi carrito. Como propietario, quiero acceso con MFA. | RF-03, RF-04, RNF-02. S1–S2, correo y decisión de DNI. | Cuenta, recuperación, sesión, roles, MFA, dirección, DNI según acuerdo y carrito persistente. | Invitado navega. Otro cliente no ve el carrito ajeno. Pruebas de revocación, autorización, MFA y privacidad de campos. |
+| S4 · Checkout y reservas | Como comprador, quiero saber cuánto pagaré. Como tienda, quiero evitar sobreventa. | RF-05, RNF-01. S2–S3, tarifas y zonas, tratamiento tributario del total. | Cotización, snapshots, historial, idempotencia, reserva/expiración, flujo con adaptador simulado. | Dos pedidos por la última unidad dejan uno aceptado. Repetición devuelve el mismo pedido. Escenarios de costo y zona, precio cambiado, cancelación y caducidad. |
+| S5 · Pasarela | Como comprador, quiero pagar con Yape o tarjeta. Como propietario, quiero que el sistema confirme el estado. | RF-06, RNF-01 y 02. S4 y cuenta de pruebas. | Checkout alojado, eventos y consulta autenticada, deduplicación, conciliación y devolución en sandbox. | Probar éxito, rechazo, caída del proveedor, firma inválida, duplicado, reintento y aprobación tardía. Si el sandbox restringe Yape, registrar procedimiento de prueba comercial autorizada antes del lanzamiento. |
+| S6 · Operación | Como cliente, quiero ver el estado. Como propietario, necesito despachar y resolver devoluciones. | RF-07, RF-08, RF-09, RF-10. S4–S5. Cobertura, devoluciones y proceso contable acordados. | Panel, auditoría, comprobantes por referencia, historial, correos, ajuste de stock y políticas públicas. | Pedido atraviesa preparación, despacho y entrega. Cancelación libera reserva y retorno inspeccionado repone stock una vez. Pruebas de permisos y totales. |
+| S7 · Piloto | Como tienda, quiero poder vender y recuperar la operación ante un fallo. | Todos los P0. Infra, RUC/régimen y pasarela habilitados. | Carga inicial, revisión accesible, prueba de carga, ejercicio de restauración, salida acotada, alertas y soporte. | Smoke en producción, ejercicio de recuperación dentro de metas acordadas y compra controlada con medios aprobados. Propietarios aceptan costos, cobertura y políticas. |
+| S8 · Retención | Como comprador, quiero guardar productos y recibir avisos útiles. | Flujo estable y métricas del piloto. | Favoritos, avisos y seguimiento según prioridad. | Solo el usuario accede a sus favoritos; eventos repetidos no duplican avisos; error del transportista se muestra con fallback. |
+| S9 · Comercial | Como propietario, quiero probar promociones y entender el desempeño. | S7, reglas de promociones y definiciones de indicadores. | Cupones, métricas, SEO avanzado o reseñas según resultados, dividiéndolos si exceden capacidad. | Tope de cupón bajo concurrencia, pedidos históricos conservan descuentos y métricas concilian con la fuente. |
+
+Durante S1–S2 avanzar la afiliación de la pasarela y la definición contable y logística en paralelo con el trabajo técnico. Incorpora una prueba de la ficha móvil y otra del checkout con usuarios antes de S7. Replanificar la salida si quedan pendientes que afectan el cobro, la entrega, los comprobantes o el uso del DNI.
+
+
+## Verificación de S1
+
+| Criterio | Estado y evidencia |
+|---|---|
+| Aplicación y entorno local | `docker compose config --quiet` validó la configuración. El 19 de noviembre se inició PostgreSQL 18.6 en la laptop con `docker compose up -d --wait postgres`. El contenedor llegó a `Healthy`. |
+| Primera migración | `pnpm db:generate` confirmó que el snapshot coincide con el esquema. `pnpm db:migrate` terminó correctamente dos veces desde un volumen nuevo de PostgreSQL 18.6 en Compose. |
+| Sesión, rol y MFA | Pasó en Compose la prueba de Better Auth con Drizzle. Comprobó acceso anónimo (401), propietario previo a MFA (403), desafío TOTP (401), acceso tras TOTP (200), eliminación del rol (403) y reutilización de la cookie tras cerrar sesión (401). |
+| Transacción y permisos | Completaron la suite de integración otras tres pruebas en Compose. Pasaron el rollback por FK, la unicidad de la asignación con dos conexiones concurrentes y la denegación de DDL al rol de aplicación. |
+| Ficha móvil | Pasaron las cuatro pruebas de Playwright en Chromium, dos por perfil (320 px y escritorio). Cubrieron galería, variante, precio, reflow, accesibilidad automática y el endpoint de salud. Falta la revisión visual manual. |
+| Checks y reproducibilidad | `pnpm-lock.yaml` está presente y pasó la comprobación congelada del manifiesto (`pnpm install --frozen-lockfile --lockfile-only --offline`). Con las dependencias instaladas pasaron `pnpm lint`, `pnpm typecheck`, `pnpm test` (2 pruebas) y `pnpm build`. Next usa la API de TypeScript 5 para verificar tipos durante el build. La instalación desde un clon y los checks de CI quedan pendientes. |
+| Git, revisión y CI | El repositorio local está inicializado en `main` y `origin` apunta a [MarckDL/tomalope](https://github.com/MarckDL/tomalope). CI está configurada para PR, push a `main` y ejecución manual. Quedan pendientes el primer commit y push, comprobar el primer run de Actions y reproducir build y migración desde un clon con el segundo desarrollador. |
+
+### Verificación con cuentas del equipo
+
+| Dependencia | Comprobación pendiente |
+|---|---|
+| Hosting de demo | Vincular el repo al proyecto de demo de Vercel aprobado por el equipo. Desplegar con el Node fijado y únicamente datos sintéticos. Comprobar `/api/health`, `/producto/termo-senda` y la imagen principal desde la URL del preview. Esta ficha sirve activos locales y puede publicarse sin Neon ni R2. Validar acceso y permisos de Neon y R2 por separado si se habilitan para la demo. |
+| Pasarela | Desde la cuenta de pruebas del comercio, confirmar acceso a Checkout Pro, requisitos de afiliación y disponibilidad de Yape y tarjetas en Perú. Registrar cobertura de sandbox, comisiones, liquidación y alternativas si Yape no se puede simular. |
+| Correo | Desde la cuenta del equipo, verificar el dominio de pruebas, SPF/DKIM, remitente y entrega de un mensaje a un buzón controlado. Registrar la evidencia sin copiar credenciales. |
+| Entregas | Propietarios deben confirmar origen de despacho, zonas, transportista, tarifas y tiempos de entrega. Validar las decisiones con una cotización de ejemplo para S4. |
+
+
+### Dependencias de S1
+
+- Next.js y React (MIT) entregan App Router y la ficha. `@next/env` comparte la lectura de `.env` con la CLI de migración y la suite de integración. TypeScript (Apache-2.0), ESLint y el preset oficial de Next (MIT) comprueban tipos y reglas del framework.
+- Drizzle ORM y Drizzle Kit (Apache-2.0) tipan el esquema y versionan SQL. `pg` (MIT) proporciona el pool de PostgreSQL. Better Auth y su adaptador de Drizzle (MIT) cubren el experimento con sesión y TOTP. La combinación de versiones está fijada en el manifiesto y va a validarse en Compose. [Drizzle Kit](https://orm.drizzle.team/docs/kit-overview) · [Adaptador de Better Auth](https://better-auth.com/docs/adapters/drizzle).
+- Vitest (MIT) cubre unidades e integración. Playwright (Apache-2.0) ejercita la ficha en Chromium y el adaptador de axe (MPL-2.0) comprueba reglas automáticas de accesibilidad.
