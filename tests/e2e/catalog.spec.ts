@@ -1,0 +1,60 @@
+import { randomUUID } from "node:crypto";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+import { eq } from "drizzle-orm";
+import { user, userRole } from "../../src/server/db/identity-schema";
+import { provisionOwner } from "../../src/server/provision-owner";
+import { connectCatalogTestDatabase } from "../support/catalog-db";
+import { codeFromTotpUri } from "../support/totp";
+
+test("la portada filtra el catálogo y la ficha muestra el stock de la variante", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Catálogo", exact: true })).toBeVisible();
+  await page.getByLabel("Buscar", { exact: true }).fill("Termo");
+  await page.getByLabel("Categoría").selectOption("aire-libre");
+  await page.getByLabel("capacidad").selectOption("500 ml");
+  await page.getByRole("button", { name: "Aplicar filtros" }).click();
+  await expect(page).toHaveURL(/op\.capacidad=500\+ml/);
+  await expect(page.getByRole("link", { name: /Termo Escritorio/ })).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  await page.getByRole("link", { name: /Termo Senda/ }).click();
+  await expect(page.getByRole("heading", { name: "Termo Senda" })).toBeVisible();
+  await expect.poll(() => page.getByRole("img", { name: "Termo verde salvia visto de frente" })
+    .evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+  await page.getByText("capacidad: 1 litro", { exact: true }).click();
+  await expect(page.getByRole("status")).toContainText("Agotado");
+});
+
+test("el panel exige MFA y bloquea al propietario tras revocarle el rol", async ({ page, baseURL }, testInfo) => {
+  test.skip(testInfo.project.name === "movil", "Flujo de administración en escritorio.");
+  const secret = process.env.BETTER_AUTH_SECRET;
+  if (!baseURL || !secret) throw new Error("Falta la configuración de autenticación de Playwright.");
+  const connection = connectCatalogTestDatabase();
+  const email = `s2-e2e-${randomUUID()}@example.test`;
+  const password = "synthetic-owner-password-e2e";
+  let uri = "";
+  let actor: string | undefined;
+  try {
+    await page.goto("/admin/catalogo");
+    await expect(page).toHaveURL(/\/admin\/acceso$/);
+    expect((await page.request.post("/api/auth/sign-up/email", { data: { email, password } })).status()).toBe(404);
+    actor = await provisionOwner(connection.db, { origin: baseURL, secret }, { email, password }, async (value) => {
+      uri = value;
+      return codeFromTotpUri(value);
+    });
+    await page.getByLabel("Correo").fill(email);
+    await page.getByLabel("Contraseña").fill(password);
+    await page.getByRole("button", { name: "Continuar" }).click();
+    await expect(page.getByLabel("Código de autenticación")).toBeVisible();
+    await page.getByLabel("Código de autenticación").fill(codeFromTotpUri(uri));
+    await page.getByRole("button", { name: "Verificar código" }).click();
+    await expect(page.getByRole("heading", { name: "Gestionar catálogo" })).toBeVisible();
+    await connection.db.delete(userRole).where(eq(userRole.userId, actor));
+    await page.reload();
+    await expect(page.getByRole("heading", { name: "Acceso restringido" })).toBeVisible();
+  } finally {
+    if (actor) await connection.db.delete(user).where(eq(user.id, actor));
+    await connection.close();
+  }
+});
