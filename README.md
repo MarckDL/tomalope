@@ -11,7 +11,7 @@ Tienda en línea peruana de productos físicos de distintas categorías. Tomalop
 | Operación | [Demo y MVP de bajo costo](docs/11-despliegue-gratuito.md) · [Producción](docs/12-despliegue-produccion.md) · [Migración](docs/13-plan-migracion.md) |
 | Trabajo con Codex | [AGENTS.md](AGENTS.md) · [Convenciones](docs/14-convenciones-desarrollo.md) · [Variables previstas](.env.example) |
 
-## Ejecutar S1 en local
+## Ejecutar en local
 
 Se fijaron Node **24.22.1**, pnpm **10.34.7** y PostgreSQL **18.6**. Se requiere acceso al registro npm para instalar los paquetes y un daemon de Docker accesible para la base. Con fnm y Corepack en Linux:
 
@@ -29,12 +29,27 @@ pnpm install --frozen-lockfile
 cp -n .env.example .env
 docker compose up -d --wait postgres
 pnpm db:migrate
+pnpm catalog:seed
 pnpm dev
 ```
 
-Abre [la ficha local](http://localhost:3000/producto/termo-senda). En el modo responsive del navegador, usa un ancho de 320 o 390 px. Cambia la foto y selecciona **750 ml** para revisar el precio y **1 litro** para revisar el estado agotado. La demo usa un producto ficticio y puede verse sin iniciar PostgreSQL después de instalar las dependencias. [El endpoint de salud](http://localhost:3000/api/health) comprueba que el proceso web responde.
+Abre [el catálogo](http://localhost:3000). En Termo Senda, cambia la foto y selecciona **750 ml** o **1 litro** para comprobar el precio y la disponibilidad. La [demo estática de S1](http://localhost:3000/demo/termo-senda) sigue disponible sin base de datos. El comando de carga inicial usa datos sintéticos e inserta los dos productos cuando sus slugs están libres.
 
 PostgreSQL escucha en `127.0.0.1:55432`. Si cambias ese puerto en `.env`, actualiza ambas URLs de conexión. `DATABASE_MIGRATION_URL` se usa para DDL y `DATABASE_URL` identifica al rol de ejecución. Las contraseñas de Compose y el secreto de auth corresponden al entorno sintético local. `docker compose stop postgres` detiene la base local y conserva el volumen.
+
+## Panel de propietarios
+
+Para el alta inicial desde Fish, ingresa una contraseña de 14 a 128 caracteres y añade la URI TOTP que devuelve el comando a tu aplicación de autenticación. El comando asigna el rol cuando verificas el código.
+
+```fish
+read --silent --prompt-str 'Contraseña del propietario: ' owner_password
+env TOMALOPE_OWNER_PASSWORD="$owner_password" pnpm catalog:owner propietario@example.test
+set -e owner_password
+```
+
+En Bash, se puede usar `read -rs owner_password`, la misma línea con `env` y después `unset owner_password`.
+
+Entra a [Acceso de propietarios](http://localhost:3000/admin/acceso). Crea una categoría y un producto en borrador. Añade una variante con SKU y precio. Si necesitas atributos, escribe una opción por línea con formato `Nombre: valor`, hasta cinco. Ajusta el stock con un motivo y sube una imagen de hasta 3 MB con texto alternativo. Publica el producto y revisa el catálogo. Archívalo y comprueba que desaparece. Para publicar, se necesita una categoría activa, una variante activa y una imagen activa.
 
 ## Validación
 
@@ -50,9 +65,9 @@ pnpm exec playwright install chromium
 pnpm test:e2e
 ```
 
-En un runner Linux sin las librerías de Chromium, usa `pnpm exec playwright install --with-deps chromium`. En CachyOS puedes probar el Chromium instalado con `env PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium pnpm test:e2e`. Playwright arranca el build en el puerto 3100. `pnpm db:generate` debe indicar que el esquema coincide con la migración. La segunda ejecución de `pnpm db:migrate` debe terminar sin volver a aplicar el SQL.
+En un runner Linux sin las librerías de Chromium, usa `pnpm exec playwright install --with-deps chromium`. En CachyOS puedes probar el Chromium instalado con `env PLAYWRIGHT_CHROMIUM_EXECUTABLE=/usr/bin/chromium pnpm test:e2e`. Playwright carga los productos sintéticos y arranca el build en el puerto 3100. Requiere una base local ya migrada. `pnpm db:generate` debe indicar que el esquema coincide con la migración. La segunda ejecución de `pnpm db:migrate` debe terminar sin volver a aplicar el SQL.
 
-El [registro de S1](docs/08-sprints-roadmap.md#verificación-de-s1) documenta las comprobaciones locales y los criterios que siguen pendientes.
+Consulta el [registro de S2](docs/08-sprints-roadmap.md#verificación-de-s2) para ver resultados y pendientes.
 
 ## GitHub Actions
 

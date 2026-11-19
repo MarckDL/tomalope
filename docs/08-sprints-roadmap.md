@@ -31,7 +31,7 @@ Durante S1–S2 avanzar la afiliación de la pasarela y la definición contable 
 | Transacción y permisos | Completaron la suite de integración otras tres pruebas en Compose. Pasaron el rollback por FK, la unicidad de la asignación con dos conexiones concurrentes y la denegación de DDL al rol de aplicación. |
 | Ficha móvil | Pasaron las cuatro pruebas de Playwright en Chromium, dos por perfil (320 px y escritorio). Cubrieron galería, variante, precio, reflow, accesibilidad automática y el endpoint de salud. Falta la revisión visual manual. |
 | Checks y reproducibilidad | `pnpm-lock.yaml` está presente y pasó la comprobación congelada del manifiesto (`pnpm install --frozen-lockfile --lockfile-only --offline`). Con las dependencias instaladas pasaron `pnpm lint`, `pnpm typecheck`, `pnpm test` (2 pruebas) y `pnpm build`. Next usa la API de TypeScript 5 para verificar tipos durante el build. La instalación desde un clon y los checks de CI quedan pendientes. |
-| Git, revisión y CI | El repositorio local está inicializado en `main` y `origin` apunta a [MarckDL/tomalope](https://github.com/MarckDL/tomalope). CI está configurada para PR, push a `main` y ejecución manual. Quedan pendientes el primer commit y push, comprobar el primer run de Actions y reproducir build y migración desde un clon con el segundo desarrollador. |
+| Git, revisión y CI | El repositorio local está inicializado en `main` y `origin` apunta a [MarckDL/tomalope](https://github.com/MarckDL/tomalope). CI está configurada para PR, push a `main` y ejecución manual. El commit de S1 está en `origin/main` y su [primer run de Actions](https://github.com/MarckDL/tomalope/actions/runs/44467543828) pasó. Queda reproducir build y migración desde un clon con el segundo desarrollador. |
 
 ### Verificación con cuentas del equipo
 
@@ -48,3 +48,16 @@ Durante S1–S2 avanzar la afiliación de la pasarela y la definición contable 
 - Next.js y React (MIT) entregan App Router y la ficha. `@next/env` comparte la lectura de `.env` con la CLI de migración y la suite de integración. TypeScript (Apache-2.0), ESLint y el preset oficial de Next (MIT) comprueban tipos y reglas del framework.
 - Drizzle ORM y Drizzle Kit (Apache-2.0) tipan el esquema y versionan SQL. `pg` (MIT) proporciona el pool de PostgreSQL. Better Auth y su adaptador de Drizzle (MIT) cubren el experimento con sesión y TOTP. La combinación de versiones está fijada en el manifiesto y va a validarse en Compose. [Drizzle Kit](https://orm.drizzle.team/docs/kit-overview) · [Adaptador de Better Auth](https://better-auth.com/docs/adapters/drizzle).
 - Vitest (MIT) cubre unidades e integración. Playwright (Apache-2.0) ejercita la ficha en Chromium y el adaptador de axe (MPL-2.0) comprueba reglas automáticas de accesibilidad.
+
+## Verificación de S2
+
+| Criterio | Implementación |
+|---|---|
+| RF-01 y RF-02 | Portada de catálogo, fichas dinámicas, búsqueda por texto o SKU, categoría, precio y atributos de la misma variante. URL compartible y 12 resultados por página con orden estable. |
+| RF-08 | Panel de propietario con Better Auth y TOTP. Altas, edición, publicación y archivo de productos, categorías y variantes. Carga y archivo de imágenes. Ajustes de stock con actor, motivo y delta en una transacción. |
+| Datos | Migración aditiva S2 sobre S1 con slugs, SKU y combinaciones únicas, FK compuestas para opciones, stock consistente e historial de precio. La taxonomía inicial usa una categoría por producto. [ADR de catálogo](adr/0005-catalogo-s2.md). |
+| Regresión S1 | La demo estática se abre en `/demo/termo-senda`. El endpoint de salud se conserva. Las pruebas del sprint siguen en Vitest y Playwright. [CI de S1](https://github.com/MarckDL/tomalope/actions/runs/44467543828). |
+
+S2 declara Sharp directamente para validar y convertir imágenes, y `tsx` para ejecutar los comandos de seed y alta. Las dos versiones ya estaban resueltas en el lockfile de S1.
+
+Pasaron lint, TypeScript, siete unitarias y el build. Se aplicaron S1 y S2 en PostgreSQL embebido y pasaron seis comprobaciones de integración y regresión. La prueba S1 con dos conexiones independientes se omitió en ese motor. Compose y Playwright quedan por validar en la laptop, porque el puerto 55432 no respondió y la sesión carecía de acceso a Docker.
