@@ -7,4 +7,4 @@ export function connectDatabase(url: string) {
   return { db: drizzle(pool, { schema }), close: () => pool.end() };
 }
 
-export type Database = ReturnType<typeof connectDatabase>["db"];
+export type Database = Omit<ReturnType<typeof connectDatabase>["db"], "$client">;
