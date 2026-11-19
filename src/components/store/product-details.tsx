@@ -2,10 +2,11 @@
 
 import Image from "next/image";
 import { useState } from "react";
-import type { DemoProduct } from "@/modules/catalog/application/get-demo-product";
+import type { ProductView } from "@/modules/catalog/application/product-view";
+import { ProductPhoto } from "./product-photo";
 import { formatPrice } from "@/modules/catalog/format-price";
 
-export function ProductDetails({ product }: { product: DemoProduct }) {
+export function ProductDetails({ product, demo = false }: { product: ProductView; demo?: boolean }) {
   const [imageIndex, setImageIndex] = useState(0);
   const [variantIndex, setVariantIndex] = useState(0);
   const image = product.images[imageIndex];
@@ -15,13 +16,8 @@ export function ProductDetails({ product }: { product: DemoProduct }) {
     <article className="product">
       <div className="gallery" role="group" aria-label="Fotos del producto">
         <div className="main-image">
-          <Image
-            src={image.src}
-            alt={image.alt}
-            fill
-            preload={imageIndex === 0}
-            sizes="(min-width: 1120px) 548px, (min-width: 780px) 50vw, calc(100vw - 32px)"
-          />
+          {image && <ProductPhoto photo={image} primary={imageIndex === 0}
+            sizes="(min-width: 1120px) 548px, (min-width: 780px) 50vw, calc(100vw - 32px)" />}
         </div>
         <div className="gallery-controls">
           {product.images.map((photo, index) => (
@@ -33,7 +29,7 @@ export function ProductDetails({ product }: { product: DemoProduct }) {
               aria-pressed={imageIndex === index}
               onClick={() => setImageIndex(index)}
             >
-              <Image src={photo.src} alt="" width={72} height={64} />
+              <Image src={photo.smallSrc ?? photo.src} alt="" width={72} height={64} unoptimized={Boolean(photo.smallSrc)} />
             </button>
           ))}
         </div>
@@ -50,26 +46,26 @@ export function ProductDetails({ product }: { product: DemoProduct }) {
         </div>
         <p className="description">{product.description}</p>
         <fieldset>
-          <legend>Capacidad</legend>
+          <legend>{demo ? "Capacidad" : "Variante"}</legend>
           <div className="variant-options">
             {product.variants.map((option, index) => (
-              <label className="variant-option" key={option.capacity}>
+              <label className="variant-option" key={option.label}>
                 <input
                   type="radio"
-                  name="capacity"
-                  value={option.capacity}
+                  name="variant"
+                  value={option.label}
                   checked={index === variantIndex}
                   onChange={() => setVariantIndex(index)}
                 />
-                <span>{option.capacity}</span>
+                <span>{option.label}</span>
               </label>
             ))}
           </div>
         </fieldset>
-        <div className="demo-action">
+        {demo && <div className="demo-action">
           <button type="button" disabled aria-describedby="demo-message">Añadir al carrito</button>
           <p id="demo-message">Producto ficticio. Las compras están deshabilitadas en esta demo.</p>
-        </div>
+        </div>}
       </div>
     </article>
   );

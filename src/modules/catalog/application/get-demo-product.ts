@@ -1,5 +1,3 @@
-export const demoProductPath = "/producto/termo-senda";
-
 export function getDemoProduct() {
   return {
     name: "Termo Senda",

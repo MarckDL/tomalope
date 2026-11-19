@@ -17,7 +17,7 @@ export default function DemoProductPage() {
         </div>
       </header>
       <main className="shell page-content" id="contenido" tabIndex={-1}>
-        <ProductDetails product={product} />
+        <ProductDetails demo product={{ ...product, variants: product.variants.map((item) => ({ ...item, label: item.capacity })) }} />
       </main>
     </>
   );

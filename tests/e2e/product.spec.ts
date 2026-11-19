@@ -2,8 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
 test("la ficha carga, permite cambiar galería y variante, y mantiene el ancho", async ({ page }) => {
-  await page.goto("/");
-  await expect(page).toHaveURL(/\/producto\/termo-senda$/);
+  await page.goto("/demo/termo-senda");
+  await expect(page).toHaveURL(/\/demo\/termo-senda$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Termo Senda");
   const image = page.getByRole("img", { name: "Termo verde salvia visto de frente" });
   await expect(image).toBeVisible();
