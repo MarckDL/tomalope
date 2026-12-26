@@ -25,6 +25,8 @@ test("la portada filtra el catálogo y la ficha muestra el stock de la variante"
   await card.click();
   const dialog = page.getByRole("dialog", { name: "Termo Senda" });
   await expect(dialog).toContainText("Aire libre");
+  // El contraste se mide con el modal ya opaco, no a mitad del fundido.
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
   expect((await new AxeBuilder({ page }).include("[role=dialog]").withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
