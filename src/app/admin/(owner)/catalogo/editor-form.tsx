@@ -1,16 +1,36 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useRef, useState, type ReactNode } from "react";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Button } from "@/components/ui/button";
 import type { EditState } from "./actions";
 
-export function EditorForm({ action, title, label = title, children }: {
-  action: (state: EditState, form: FormData) => Promise<EditState>; title: string; label?: string; children?: ReactNode;
+export function EditorForm({ action, title, label = title, clearOnSuccess = false, confirm, children }: {
+  action: (state: EditState, form: FormData) => Promise<EditState>; title: string; label?: string; clearOnSuccess?: boolean; confirm?: string; children?: ReactNode;
 }) {
   const [state, run, pending] = useActionState(action, {});
-  return <form action={run} className="editor-form" aria-label={label}>
+  const ref = useRef<HTMLFormElement>(null);
+  useEffect(() => { if (clearOnSuccess && state.message) ref.current?.reset(); ref.current?.querySelectorAll("[data-edited]").forEach((field) => field.removeAttribute("data-edited")); }, [clearOnSuccess, state]);
+  const [confirming, setConfirming] = useState<FormData | null>(null);
+  const archiving = title.startsWith("Archivar");
+  return <form ref={ref} className="my-6 grid max-w-xl gap-3" aria-label={label} onSubmit={(event) => {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    if (confirm && (data.get("status") ?? "archived") === "archived") setConfirming(data);
+    else startTransition(() => run(data));
+  }}>
     {children}
-    <button type="submit" disabled={pending}>{pending ? "Guardando…" : title}</button>
-    {state.error && <p role="alert" className="form-error">{state.error}</p>}
-    {state.message && <p role="status">{state.message}</p>}
+    <Button type="submit" variant={archiving ? "outline" : "default"} className={archiving ? "justify-self-start border-destructive text-destructive hover:text-destructive" : "justify-self-start"} disabled={pending}>{pending ? "Guardando…" : title}</Button>
+    {state.error && <p role="alert" className="animate-in text-destructive fade-in">{state.error}</p>}
+    {state.message && <p role="status" className="animate-in text-primary fade-in">{state.message}</p>}
+    {confirm && <AlertDialog open={confirming !== null} onOpenChange={(open) => { if (!open) setConfirming(null); }}>
+      <AlertDialogContent>
+        <AlertDialogHeader><AlertDialogTitle>Confirmar archivo</AlertDialogTitle><AlertDialogDescription>{confirm}</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogFooter>
+          <AlertDialogCancel>Cancelar</AlertDialogCancel>
+          <AlertDialogAction onClick={() => { const data = confirming; if (data) startTransition(() => run(data)); }}>Archivar</AlertDialogAction>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>}
   </form>;
 }

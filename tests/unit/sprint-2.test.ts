@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import sharp from "sharp";
 import { expect, it } from "vitest";
-import { catalogHref, filters, money, options, quantity, sku, slug } from "../../src/modules/catalog/application/input";
+import { catalogHref, filters, money, options, quantity, sku, slug, slugify } from "../../src/modules/catalog/application/input";
 import { prepareImage } from "../../src/modules/catalog/infrastructure/images";
 
 it("normaliza la identidad de opciones, slugs y SKU", () => {
@@ -35,4 +35,9 @@ it("decodifica la imagen y entrega dos derivados sin metadatos EXIF", async () =
 it("rechaza archivos inválidos y SVG aunque se presenten como fotos", async () => {
   await expect(prepareImage(Buffer.from("archivo inválido"))).rejects.toThrow();
   await expect(prepareImage(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"/>'))).rejects.toThrow(/estático/);
+});
+
+it("propone un slug válido a partir del nombre", () => {
+  expect(slugify("  Cámara Ñandú 4K! ")).toBe("camara-nandu-4k");
+  expect(slug(slugify("Olla: 2 L / roja"))).toBe("olla-2-l-roja");
 });

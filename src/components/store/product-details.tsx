@@ -1,7 +1,11 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useState } from "react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { ProductView } from "@/modules/catalog/application/product-view";
 import { ProductPhoto } from "./product-photo";
 import { formatPrice } from "@/modules/catalog/format-price";
@@ -13,58 +17,50 @@ export function ProductDetails({ product, demo = false }: { product: ProductView
   const variant = product.variants[variantIndex];
 
   return (
-    <article className="product">
-      <div className="gallery" role="group" aria-label="Fotos del producto">
-        <div className="main-image">
-          {image && <ProductPhoto photo={image} primary={imageIndex === 0}
-            sizes="(min-width: 1120px) 548px, (min-width: 780px) 50vw, calc(100vw - 32px)" />}
+    <article className="grid gap-6 md:grid-cols-[1.12fr_1fr] md:gap-16">
+      <div className="min-w-0" role="group" aria-label="Fotos del producto">
+        <div className="relative aspect-square overflow-hidden rounded-2xl bg-muted">
+          {image && <div key={image.src} className="absolute inset-0 animate-in duration-300 fade-in">
+            <ProductPhoto photo={image} primary={imageIndex === 0} sizes="(min-width: 1120px) 548px, (min-width: 768px) 50vw, calc(100vw - 32px)" />
+          </div>}
         </div>
-        <div className="gallery-controls">
+        <div className="mt-3 flex flex-wrap gap-3">
           {product.images.map((photo, index) => (
-            <button
-              key={photo.src}
-              type="button"
-              className="thumbnail"
-              aria-label={photo.label}
-              aria-pressed={imageIndex === index}
-              onClick={() => setImageIndex(index)}
-            >
-              <Image src={photo.smallSrc ?? photo.src} alt="" width={72} height={64} unoptimized={Boolean(photo.smallSrc)} />
+            <button key={photo.src} type="button" aria-label={photo.label} aria-pressed={imageIndex === index} onClick={() => setImageIndex(index)}
+              className="size-15 overflow-hidden rounded-lg border-2 border-input bg-card transition hover:-translate-y-0.5 aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary">
+              <Image src={photo.smallSrc ?? photo.src} alt="" width={72} height={64} className="size-full object-cover" unoptimized={Boolean(photo.smallSrc)} />
             </button>
           ))}
         </div>
       </div>
-      <div className="product-info">
-        <p className="category">{product.category}</p>
+      <div className="min-w-0 md:pt-5">
+        <nav className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground [&_a]:inline-flex [&_a]:min-h-11 [&_a]:items-center" aria-label="Ruta">
+          <Link href="/">Catálogo</Link><span aria-hidden="true">/</span>
+          {product.categorySlug ? <Link href={`/?categoria=${product.categorySlug}`}>{product.category}</Link> : <span>{product.category}</span>}
+        </nav>
         <h1>{product.name}</h1>
-        <div className="product-summary" role="status">
-          <p className="price">{formatPrice(variant.priceInCents)}</p>
-          <p className={variant.available ? "availability" : "availability unavailable"}>
-            <span className="status-dot" aria-hidden="true" />
+        <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" role="status">
+          <p key={variant.priceInCents} className="animate-in text-2xl font-bold duration-300 fade-in">{formatPrice(variant.priceInCents)}</p>
+          <Badge variant="outline" className={variant.available ? "border-primary text-primary" : "border-warning text-warning"}>
             {variant.available ? "Disponible" : "Agotado"}
-          </p>
+          </Badge>
         </div>
-        <p className="description">{product.description}</p>
-        <fieldset>
-          <legend>{demo ? "Capacidad" : "Variante"}</legend>
-          <div className="variant-options">
+        <p className="mt-4 max-w-[42ch] text-muted-foreground">{product.description}</p>
+        <fieldset className="mt-6 min-w-0">
+          <legend className="mb-2 font-bold">{demo ? "Capacidad" : product.optionName ?? "Variante"}</legend>
+          <div className="flex flex-wrap gap-2">
             {product.variants.map((option, index) => (
-              <label className="variant-option" key={option.label}>
-                <input
-                  type="radio"
-                  name="variant"
-                  value={option.label}
-                  checked={index === variantIndex}
-                  onChange={() => setVariantIndex(index)}
-                />
-                <span>{option.label}</span>
+              <label className="relative inline-flex max-w-full cursor-pointer" key={option.label}>
+                <input type="radio" name="variant" value={option.label} checked={index === variantIndex} onChange={() => setVariantIndex(index)} className="peer absolute opacity-0" />
+                <span className={cn("grid min-h-11 place-items-center rounded-lg border border-input bg-card px-3.5 wrap-anywhere transition-colors duration-200 hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring", !option.available && "border-dashed line-through")}>{option.label}</span>
+                {!option.available && <span className="sr-only">, agotado</span>}
               </label>
             ))}
           </div>
         </fieldset>
-        {demo && <div className="demo-action">
-          <button type="button" disabled aria-describedby="demo-message">Añadir al carrito</button>
-          <p id="demo-message">Producto ficticio. Las compras están deshabilitadas en esta demo.</p>
+        {demo && <div className="mt-6 border-t pt-6">
+          <Button type="button" size="lg" className="h-12 w-full" disabled aria-describedby="demo-message">Añadir al carrito</Button>
+          <p id="demo-message" className="mt-2 text-sm text-muted-foreground">Producto ficticio. Las compras están deshabilitadas en esta demo.</p>
         </div>}
       </div>
     </article>

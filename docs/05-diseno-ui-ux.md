@@ -15,6 +15,8 @@ La página móvil abre con búsqueda visible y acceso a categorías. Las tarjeta
 
 El contraste se comprueba en el componente real, incluidos hover, disabled y selección. Empezar con una columna a 320 px cuando el contenido lo pida, pasar a dos tarjetas si hay espacio, tres a partir de 768 px y cuatro desde 1200 px si el contenido y el ancho de tarjeta lo permiten. Asegurar reflow a 320 CSS px y zoom. Usar navegación semántica, enlace de salto, nombres accesibles, orden de tabulación natural y objetivos táctiles de 44 px como meta de UX.
 
+Estilos con Tailwind CSS y componentes de shadcn/ui (`src/components/ui`), iconos Lucide. El modo oscuro sigue al sistema y puede cambiarse desde la cabecera; sus tokens están en `src/app/globals.css`. Las transiciones se desactivan con `prefers-reduced-motion`.
+
 ## Pantallas
 
 | MVP | Avanzada |

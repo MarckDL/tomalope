@@ -7,10 +7,11 @@ import { provisionOwner } from "../../src/server/provision-owner";
 import { connectCatalogTestDatabase } from "../support/catalog-db";
 import { codeFromTotpUri } from "../support/totp";
 
-test("la portada filtra el catálogo y la ficha muestra el stock de la variante", async ({ page }) => {
+test("la portada filtra el catálogo y la ficha muestra el stock de la variante", async ({ page }, testInfo) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Catálogo", exact: true })).toBeVisible();
   await page.getByLabel("Buscar", { exact: true }).fill("Termo");
+  if (testInfo.project.name === "movil") await page.getByText("Filtros", { exact: true }).click();
   await page.getByLabel("Categoría").selectOption("aire-libre");
   await page.getByLabel("capacidad").selectOption("500 ml");
   await page.getByRole("button", { name: "Aplicar filtros" }).click();
@@ -22,7 +23,7 @@ test("la portada filtra el catálogo y la ficha muestra el stock de la variante"
   await expect(page.getByRole("heading", { name: "Termo Senda" })).toBeVisible();
   await expect.poll(() => page.getByRole("img", { name: "Termo verde salvia visto de frente" })
     .evaluate((image) => (image as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
-  await page.getByText("capacidad: 1 litro", { exact: true }).click();
+  await page.getByText("1 litro", { exact: true }).click();
   await expect(page.getByRole("status")).toContainText("Agotado");
 });
 
@@ -57,4 +58,14 @@ test("el panel exige MFA y bloquea al propietario tras revocarle el rol", async 
     if (actor) await connection.db.delete(user).where(eq(user.id, actor));
     await connection.close();
   }
+});
+
+test("el botón de tema cambia a oscuro y se conserva al recargar", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Cambiar entre modo claro y oscuro" }).click();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass(/dark/);
+  expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
 });

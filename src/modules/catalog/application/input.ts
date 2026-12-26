@@ -8,6 +8,10 @@ export function requiredText(value: unknown, label: string, max: number) {
   return value.trim();
 }
 
+export function slugify(name: string) {
+  return name.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 100).replace(/^-+|-+$/g, "");
+}
+
 export function slug(value: unknown) {
   const result = requiredText(value, "Slug", 100).toLowerCase();
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(result)) throw new CatalogError("Usa letras, números y guiones en el slug.");

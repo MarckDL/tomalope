@@ -1,7 +1,10 @@
 "use client";
 
-import { useActionState } from "react";
+import { startTransition, useActionState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 
 type State = { challenge: boolean; error?: string };
 
@@ -25,13 +28,17 @@ export function OwnerLogin() {
     }
   }, { challenge: false } satisfies State);
   return (
-    <form action={action} className="editor-form">
-      {state.challenge ? <label>Código de autenticación<input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required /></label> : <>
-        <label>Correo<input name="email" type="email" autoComplete="username" maxLength={254} required /></label>
-        <label>Contraseña<input name="password" type="password" autoComplete="current-password" maxLength={128} required /></label>
+    <form className="grid gap-3" key={state.challenge ? "code" : "login"} onSubmit={(event) => {
+      event.preventDefault();
+      const data = new FormData(event.currentTarget);
+      startTransition(() => action(data));
+    }}>
+      {state.challenge ? <Label className="grid gap-1.5">Código de autenticación<Input name="code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required /></Label> : <>
+        <Label className="grid gap-1.5">Correo<Input name="email" type="email" autoComplete="username" maxLength={254} required /></Label>
+        <Label className="grid gap-1.5">Contraseña<Input name="password" type="password" autoComplete="current-password" maxLength={128} required /></Label>
       </>}
-      {state.error && <p className="form-error" role="alert">{state.error}</p>}
-      <button type="submit" disabled={pending}>{pending ? "Verificando…" : state.challenge ? "Verificar código" : "Continuar"}</button>
+      {state.error && <p className="text-destructive" role="alert">{state.error}</p>}
+      <Button type="submit" disabled={pending}>{pending ? "Verificando…" : state.challenge ? "Verificar código" : "Continuar"}</Button>
     </form>
   );
 }

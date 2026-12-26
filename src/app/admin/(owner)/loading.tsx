@@ -1,3 +1,3 @@
 export default function Loading() {
-  return <p className="shell page-content" role="status">Cargando panel…</p>;
+  return <p className="shell animate-pulse py-12" role="status">Cargando panel…</p>;
 }

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SiteHeader } from "@/components/site-header";
 import { ProductDetails } from "@/components/store/product-details";
 import { getDemoProduct } from "@/modules/catalog/application/get-demo-product";
 
@@ -9,14 +10,8 @@ export default function DemoProductPage() {
 
   return (
     <>
-      <a href="#contenido" className="skip-link">Ir al contenido</a>
-      <header className="site-header">
-        <div className="shell header-inner">
-          <span className="wordmark">Tomalope<span aria-hidden="true">.</span></span>
-          <span className="header-label">Demo de tienda</span>
-        </div>
-      </header>
-      <main className="shell page-content" id="contenido" tabIndex={-1}>
+      <SiteHeader><span className="text-sm text-muted-foreground">Demo de tienda</span></SiteHeader>
+      <main className="shell py-6 pb-12 md:pt-12" id="contenido" tabIndex={-1}>
         <ProductDetails demo product={{ ...product, variants: product.variants.map((item) => ({ ...item, label: item.capacity })) }} />
       </main>
     </>

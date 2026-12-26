@@ -1,6 +1,6 @@
 import { createHmac } from "node:crypto";
 
-export function codeFromTotpUri(uri: string): string {
+export function codeFromTotpUri(uri: string, at = Date.now()): string {
   const secret = new URL(uri).searchParams.get("secret");
   if (!secret) throw new Error("La prueba de MFA no recibió el secreto TOTP.");
   const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
@@ -19,7 +19,7 @@ export function codeFromTotpUri(uri: string): string {
   }
 
   const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  counter.writeBigUInt64BE(BigInt(Math.floor(at / 30_000)));
   const digest = createHmac("sha1", Buffer.from(bytes)).update(counter).digest();
   return ((digest.readUInt32BE(digest.at(-1)! & 0x0f) & 0x7fffffff) % 1_000_000)
     .toString().padStart(6, "0");

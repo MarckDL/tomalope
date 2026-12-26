@@ -49,6 +49,8 @@ set -e owner_password
 
 En Bash, se puede usar `read -rs owner_password`, la misma línea con `env` y después `unset owner_password`.
 
+Si el comando indica que el correo ya está registrado, inicia sesión con el TOTP que configuraste para esa cuenta o usa otro correo para crear una cuenta de prueba nueva.
+
 Entra a [Acceso de propietarios](http://localhost:3000/admin/acceso). Crea una categoría y un producto en borrador. Añade una variante con SKU y precio. Si necesitas atributos, escribe una opción por línea con formato `Nombre: valor`, hasta cinco. Ajusta el stock con un motivo y sube una imagen de hasta 3 MB con texto alternativo. Publica el producto y revisa el catálogo. Archívalo y comprueba que desaparece. Para publicar, se necesita una categoría activa, una variante activa y una imagen activa.
 
 ## Validación

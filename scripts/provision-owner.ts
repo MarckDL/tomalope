@@ -14,9 +14,13 @@ async function main() {
   const connection = connectDatabase(url);
   const prompt = createInterface({ input: process.stdin, output: process.stdout });
   try {
-    await provisionOwner(connection.db, config, { email, password }, async (uri) => {
-      console.log("Importa esta URI privada en tu autenticador:");
-      console.log(uri);
+    await provisionOwner(connection.db, config, { email, password }, async (uri, retryMessage) => {
+      if (retryMessage) {
+        console.log(retryMessage);
+      } else {
+        console.log("Importa esta URI privada en tu autenticador. Si reinicias el alta, vuelve a agregar la cuenta con la clave nueva:");
+        console.log(uri);
+      }
       return (await prompt.question("Código de seis dígitos: ")).trim();
     });
     console.log("Cuenta habilitada en /admin/acceso.");

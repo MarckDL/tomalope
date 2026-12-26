@@ -10,13 +10,16 @@ export function photoView(id: string, alt: string, label = alt): Photo {
   return { src: `/media/catalogo/${id}/large`, smallSrc: `/media/catalogo/${id}/small`, alt, label };
 }
 
+// shortcut: solo vocales acentuadas y sin índice; usar unaccent + pg_trgm si el catálogo crece.
+const plain = (value: unknown) => sql`translate(${value}, 'áéíóúüÁÉÍÓÚÜ', 'aeiouuAEIOUU')`;
+
 export async function listCatalog(db: Database, input: CatalogFilters) {
   if (input.error) return { products: [], hasNext: false };
   const conditions = [visible, eq(variant.archived, false)];
   if (input.q) {
     const term = `%${input.q.replace(/[!%_]/g, "!$&")}%`;
     conditions.push(or(
-      sql`${product.name} ilike ${term} escape '!'`, sql`${product.description} ilike ${term} escape '!'`,
+      sql`${plain(product.name)} ilike ${plain(term)} escape '!'`, sql`${plain(product.description)} ilike ${plain(term)} escape '!'`,
       sql`${variant.sku} ilike ${term} escape '!'`,
     ));
   }
@@ -63,7 +66,7 @@ export async function catalogChoices(db: Database) {
 
 export function publicProduct(db: Database, slug: string): Promise<ProductView | null> {
   return db.transaction(async (tx) => {
-    const [row] = await tx.select({ product, category: category.name }).from(product)
+    const [row] = await tx.select({ product, category: category.name, categorySlug: category.slug }).from(product)
       .innerJoin(category, eq(category.id, product.categoryId)).where(and(visible, eq(product.slug, slug)));
     if (!row) return null;
     const variants = await tx.select({ variant, stock: inventory }).from(variant)
@@ -72,12 +75,15 @@ export function publicProduct(db: Database, slug: string): Promise<ProductView |
     if (!variants.length) return null;
     const images = await tx.select().from(productImage).where(and(eq(productImage.productId, row.product.id), eq(productImage.archived, false)))
       .orderBy(asc(productImage.position));
+    const parsed = variants.map(({ variant }) => JSON.parse(variant.signature) as { name: string; value: string }[]);
+    const title = (text: string) => text.charAt(0).toUpperCase() + text.slice(1);
+    const optionName = parsed.every((list) => list.length === 1 && list[0].name === parsed[0][0]?.name) ? parsed[0][0]?.name : undefined;
     return {
-      name: row.product.name, category: row.category, description: row.product.description,
+      optionName: optionName && title(optionName),
+      name: row.product.name, category: row.category, categorySlug: row.categorySlug, description: row.product.description,
       images: images.map(({ id, alt }, i) => photoView(id, alt, `Foto ${i + 1}: ${alt}`)),
-      variants: variants.map(({ variant, stock }) => ({
-        label: (JSON.parse(variant.signature) as { name: string; value: string }[])
-          .map(({ name, value }) => `${name}: ${value}`).join(" · ") || "Única",
+      variants: variants.map(({ variant, stock }, i) => ({
+        label: parsed[i].map(({ name, value }) => optionName ? value : `${title(name)}: ${value}`).join(" · ") || "Única",
         priceInCents: Number(variant.price), available: stock.onHand > stock.reserved,
       })),
     };

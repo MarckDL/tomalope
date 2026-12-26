@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
 
 export function OwnerSignOut() {
   const router = useRouter();
@@ -16,5 +17,5 @@ export function OwnerSignOut() {
     } catch { /* Show the same message if the network is unavailable. */ }
     return "No se pudo cerrar la sesión.";
   }, "");
-  return <form action={action}><button className="action-button" disabled={pending}>{pending ? "Cerrando…" : "Cerrar sesión"}</button>{error && <p role="alert">{error}</p>}</form>;
+  return <form action={action}><Button variant="outline" disabled={pending}>{pending ? "Cerrando…" : "Cerrar sesión"}</Button>{error && <p role="alert">{error}</p>}</form>;
 }

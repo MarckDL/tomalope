@@ -97,6 +97,7 @@ it("pagina con orden estable y omite el borrador", async () => {
     const first = await listCatalog(db, filters({ q: actor }));
     const second = await listCatalog(db, filters({ q: actor, pagina: "2" }));
     expect(first.hasNext).toBe(true);
+    expect((await listCatalog(db, filters({ q: `Série ${actor}` }))).products).toHaveLength(PAGE_SIZE);
     expect(first.products).toHaveLength(PAGE_SIZE);
     expect(second.products).toHaveLength(1);
     expect(new Set([...first.products, ...second.products].map(({ id }) => id)).size).toBe(PAGE_SIZE + 1);
@@ -104,13 +105,34 @@ it("pagina con orden estable y omite el borrador", async () => {
   });
 }, 20_000);
 
-it("da rol de propietario tras MFA y elimina la sesión de enrolamiento", async () => {
+it("mantiene el enrolamiento al reintentar y da rol de propietario tras MFA", async () => {
   const { db } = connection;
-  const email = `s2-owner-${randomUUID()}@example.test`;
+  const credentials = { email: `s2-owner-${randomUUID()}@example.test`, password: "synthetic-owner-password" };
+  const config = { origin: "http://localhost:3000", secret: "synthetic-only-s2-test-secret-long" };
   let id: string | undefined;
   try {
-    id = await provisionOwner(db, { origin: "http://localhost:3000", secret: "synthetic-only-s2-test-secret-long" },
-      { email, password: "synthetic-owner-password" }, async (uri) => codeFromTotpUri(uri));
+    let originalUri: string | undefined;
+    let attempts = 0;
+    id = await provisionOwner(db, config, credentials, async (uri, retry) => {
+      attempts++;
+      if (attempts === 1) {
+        originalUri = uri;
+        return "1234567";
+      }
+      expect(uri).toBe(originalUri);
+      if (attempts === 2) {
+        expect(retry).toMatch(/exactamente seis/);
+        const now = Date.now();
+        const adjacentCodes = [-2, -1, 0, 1, 2].map((offset) => codeFromTotpUri(uri, now + offset * 30_000));
+        return ["000000", "111111", "222222", "333333", "444444", "555555"].find((code) => !adjacentCodes.includes(code))!;
+      }
+      expect(retry).toMatch(/incorrecto o vencido/);
+      return codeFromTotpUri(uri);
+    });
+    expect(attempts).toBe(3);
+    await expect(provisionOwner(db, config, credentials, async () => {
+      throw new Error("El correo duplicado no debe iniciar el enrolamiento.");
+    })).rejects.toThrow(/correo ya está registrado/);
     expect(await db.select().from(userRole).where(eq(userRole.userId, id))).toMatchObject([{ roleCode: "owner" }]);
     expect(await db.select().from(session).where(eq(session.userId, id))).toEqual([]);
   } finally {
