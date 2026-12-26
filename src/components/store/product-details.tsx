@@ -19,15 +19,21 @@ export function ProductDetails({ product, demo = false }: { product: ProductView
   return (
     <article className="grid gap-6 md:grid-cols-[1.12fr_1fr] md:gap-16">
       <div className="min-w-0" role="group" aria-label="Fotos del producto">
-        <div className="relative aspect-square overflow-hidden rounded-2xl bg-muted">
+        <div className="group relative aspect-square overflow-hidden rounded-2xl bg-muted pointer-fine:cursor-zoom-in" onPointerMove={(event) => {
+          if (event.pointerType !== "mouse") return;
+          const box = event.currentTarget.getBoundingClientRect();
+          event.currentTarget.style.setProperty("--zoom-at", `${((event.clientX - box.left) / box.width) * 100}% ${((event.clientY - box.top) / box.height) * 100}%`);
+        }}>
           {image && <div key={image.src} className="absolute inset-0 animate-in duration-300 fade-in">
-            <ProductPhoto photo={image} primary={imageIndex === 0} sizes="(min-width: 1120px) 548px, (min-width: 768px) 50vw, calc(100vw - 32px)" />
+            <div className="absolute inset-0 origin-(--zoom-at) transition-transform duration-200 pointer-fine:group-hover:scale-[2.2]">
+              <ProductPhoto photo={image} primary={imageIndex === 0} sizes="(min-width: 768px) 1200px, calc(100vw - 32px)" />
+            </div>
           </div>}
         </div>
         <div className="mt-3 flex flex-wrap gap-3">
           {product.images.map((photo, index) => (
             <button key={photo.src} type="button" aria-label={photo.label} aria-pressed={imageIndex === index} onClick={() => setImageIndex(index)}
-              className="size-15 overflow-hidden rounded-lg border-2 border-input bg-card transition hover:-translate-y-0.5 aria-pressed:border-primary aria-pressed:ring-1 aria-pressed:ring-primary">
+              className="size-15 overflow-hidden rounded-lg border-2 border-input bg-card transition hover:-translate-y-0.5 aria-pressed:border-link aria-pressed:ring-1 aria-pressed:ring-link">
               <Image src={photo.smallSrc ?? photo.src} alt="" width={72} height={64} className="size-full object-cover" unoptimized={Boolean(photo.smallSrc)} />
             </button>
           ))}
@@ -41,7 +47,7 @@ export function ProductDetails({ product, demo = false }: { product: ProductView
         <h1>{product.name}</h1>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" role="status">
           <p key={variant.priceInCents} className="animate-in text-2xl font-bold duration-300 fade-in">{formatPrice(variant.priceInCents)}</p>
-          <Badge variant="outline" className={variant.available ? "border-primary text-primary" : "border-warning text-warning"}>
+          <Badge variant="outline" className={variant.available ? "border-link text-link" : "border-warning text-warning"}>
             {variant.available ? "Disponible" : "Agotado"}
           </Badge>
         </div>
@@ -52,7 +58,7 @@ export function ProductDetails({ product, demo = false }: { product: ProductView
             {product.variants.map((option, index) => (
               <label className="relative inline-flex max-w-full cursor-pointer" key={option.label}>
                 <input type="radio" name="variant" value={option.label} checked={index === variantIndex} onChange={() => setVariantIndex(index)} className="peer absolute opacity-0" />
-                <span className={cn("grid min-h-11 place-items-center rounded-lg border border-input bg-card px-3.5 wrap-anywhere transition-colors duration-200 hover:border-primary peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring", !option.available && "border-dashed line-through")}>{option.label}</span>
+                <span className={cn("grid min-h-11 place-items-center rounded-lg border border-input bg-card px-3.5 wrap-anywhere transition-colors duration-200 hover:border-link peer-checked:border-link peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring", !option.available && "border-dashed line-through")}>{option.label}</span>
                 {!option.available && <span className="sr-only">, agotado</span>}
               </label>
             ))}

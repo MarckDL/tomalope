@@ -22,7 +22,7 @@ export default async function ManageCatalog() {
     <section className="mt-8 border-b pb-4 [&_details]:my-2 [&_details]:rounded-lg [&_details]:border [&_details]:bg-card [&_details]:px-3">
       <h2>Productos</h2>
       {products.length ? <ul className="my-3 border-t">{products.map(({ id, name, status }) => (
-        <li key={id}><Link href={`/admin/catalogo/${id}`} className="group flex min-h-11 items-center justify-between gap-3 border-b py-2 no-underline transition-colors hover:bg-muted"><span className="group-hover:underline">{name}</span><Badge variant="outline" className={status === "published" ? "border-primary text-primary" : status === "draft" ? "border-warning text-warning" : ""}>{status === "published" ? "Publicado" : status === "draft" ? "Borrador" : "Archivado"}</Badge></Link></li>
+        <li key={id}><Link href={`/admin/catalogo/${id}`} className="group flex min-h-11 items-center justify-between gap-3 border-b py-2 no-underline transition-colors hover:bg-muted"><span className="group-hover:underline">{name}</span><Badge variant="outline" className={status === "published" ? "border-link text-link" : status === "draft" ? "border-warning text-warning" : ""}>{status === "published" ? "Publicado" : status === "draft" ? "Borrador" : "Archivado"}</Badge></Link></li>
       ))}</ul> : <p>Aún no hay productos.</p>}
       {activeCategories.length ? <details><summary>Crear producto</summary>
         <EditorForm action={edit.bind(null, "product", null)} title="Crear borrador" label="Crear producto"><ProductFields choices={activeCategories} /></EditorForm>

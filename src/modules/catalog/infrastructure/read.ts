@@ -31,12 +31,12 @@ export async function listCatalog(db: Database, input: CatalogFilters) {
       .where(and(eq(variantValue.variantId, variant.id), eq(variantValue.name, name), eq(variantValue.value, value)))));
   }
   const rows = await db.select({
-    id: product.id, name: product.name, slug: product.slug,
+    id: product.id, name: product.name, slug: product.slug, description: product.description, category: category.name,
     price: sql<number>`min(${variant.price})`.mapWith(Number),
     available: sql<boolean>`bool_or(${inventory.onHand} > ${inventory.reserved})`,
   }).from(product).innerJoin(category, eq(category.id, product.categoryId))
     .innerJoin(variant, eq(variant.productId, product.id)).innerJoin(inventory, eq(inventory.variantId, variant.id))
-    .where(and(...conditions)).groupBy(product.id).orderBy(desc(product.createdAt), desc(product.id))
+    .where(and(...conditions)).groupBy(product.id, category.name).orderBy(desc(product.createdAt), desc(product.id))
     .limit(PAGE_SIZE + 1).offset((input.page - 1) * PAGE_SIZE);
   const current = rows.slice(0, PAGE_SIZE);
   if (!current.length) return { products: [], hasNext: false };

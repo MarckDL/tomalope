@@ -22,7 +22,7 @@ export function EditorForm({ action, title, label = title, clearOnSuccess = fals
     {children}
     <Button type="submit" variant={archiving ? "outline" : "default"} className={archiving ? "justify-self-start border-destructive text-destructive hover:text-destructive" : "justify-self-start"} disabled={pending}>{pending ? "Guardando…" : title}</Button>
     {state.error && <p role="alert" className="animate-in text-destructive fade-in">{state.error}</p>}
-    {state.message && <p role="status" className="animate-in text-primary fade-in">{state.message}</p>}
+    {state.message && <p role="status" className="animate-in text-link fade-in">{state.message}</p>}
     {confirm && <AlertDialog open={confirming !== null} onOpenChange={(open) => { if (!open) setConfirming(null); }}>
       <AlertDialogContent>
         <AlertDialogHeader><AlertDialogTitle>Confirmar archivo</AlertDialogTitle><AlertDialogDescription>{confirm}</AlertDialogDescription></AlertDialogHeader>

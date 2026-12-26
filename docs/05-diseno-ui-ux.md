@@ -4,11 +4,11 @@ La página móvil abre con búsqueda visible y acceso a categorías. Las tarjeta
 
 | Token | Valor inicial y uso |
 |---|---|
-| Fondo y superficie | Marfil `#F7F7F2` y blanco `#FFFFFF`. |
-| Texto | Carbón `#18211C` y secundario `#47564E`. |
-| Acción | Verde `#164D3A`, hover `#103B2C`, texto blanco. |
-| Foco y alertas | Foco `#0958B0`, error `#A52222`, alerta `#78511A`. Combinar con texto o icono. |
-| Bordes | `#D9E2DA` para divisores y `#66786E` para bordes funcionales cuando hagan falta. Radio 8 px en controles y 16 px en cards. |
+| Fondo y superficie | Claro `#FAFAF8` y `#FFFFFF`; oscuro `#0D0D0D` y `#171717`. Cabecera siempre negra con el logo. |
+| Texto | `#111111` y secundario `#525252`; en oscuro `#FAFAFA` y `#B8B8B8`. |
+| Marca y acción | Amarillo `#FFB200` con texto negro. Como texto sobre fondo claro se usa `#855800` para mantener contraste. |
+| Foco y alertas | Foco `#111111` en claro y `#FFB200` en oscuro; error `#A52222`. Combinar con texto o icono. |
+| Bordes | `#E5E2DA` para divisores y `#737373` para controles. Radio 8 px en controles y 16 px en cards. |
 | Sombras | Ligera en tarjetas flotantes, mayor en el drawer. Reservar separación visual adicional para superficies elevadas. |
 | Tipo y escala | Inter para interfaz, con fallback de sistema. 14, 16, 20, 28 y 36 px. Cuerpo 16 px y altura de línea 1,5. |
 | Espacio | 4, 8, 12, 16, 24, 32, 48 y 64 px. Contenedor fluido con gutters de 16, 24 y 32 px. |

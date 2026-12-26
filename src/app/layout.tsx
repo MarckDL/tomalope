@@ -6,8 +6,8 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
 export const metadata: Metadata = {
-  title: { default: "Tomalope", template: "%s | Tomalope" },
-  description: "Demostración de la tienda Tomalope.",
+  title: { default: "Tómalo.pe", template: "%s | Tómalo.pe" },
+  description: "Demostración de la tienda Tómalo.pe.",
   robots: { index: false, follow: false },
 };
 

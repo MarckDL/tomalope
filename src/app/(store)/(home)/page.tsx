@@ -1,13 +1,11 @@
+import { ChevronDown, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
-import { ProductPhoto } from "@/components/store/product-photo";
-import { Badge } from "@/components/ui/badge";
+import { ProductCard } from "@/components/store/product-card";
+import { FormSelect } from "@/components/form-select";
 import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import { catalogHref, filters } from "@/modules/catalog/application/input";
-import { formatPrice } from "@/modules/catalog/format-price";
 import { catalogChoices, listCatalog } from "@/modules/catalog/infrastructure/read";
 import { getDatabase } from "@/server/db/runtime";
 
@@ -29,23 +27,19 @@ export default async function Catalog({ searchParams }: PageProps<"/">) {
       <form key={href} action="/" className="my-6 grid gap-3 md:grid-cols-[minmax(13rem,1fr)_3fr] md:items-end" role="search" aria-label="Buscar productos">
         <Label className={field}>Buscar <Input name="q" type="search" defaultValue={input.q} maxLength={100} className="bg-card" /></Label>
         <details className="more-filters" open={extra > 0}>
-          <summary className="font-semibold">Filtros{extra > 0 && ` (${extra})`}</summary>
-          <div className="grid gap-3 py-1 md:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] md:items-end md:py-0">
-            <Label className={field}>Categoría
-              <NativeSelect name="categoria" defaultValue={input.category}>
-                <option value="">Todas</option>
-                {categories.map(({ slug, name }) => <option key={slug} value={slug}>{name}</option>)}
-              </NativeSelect>
-            </Label>
+          <summary className="flex list-none items-center justify-between gap-2 rounded-md border border-input bg-card px-3 font-semibold transition-colors hover:border-link [&::-webkit-details-marker]:hidden">
+            <span className="flex items-center gap-2"><SlidersHorizontal aria-hidden="true" className="size-4" />Filtros{extra > 0 && ` (${extra})`}</span>
+            <ChevronDown aria-hidden="true" className="chevron size-4 transition-transform duration-200" />
+          </summary>
+          <div className="grid gap-3 pt-3 pb-1 md:grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] md:items-end md:py-0">
+            <FormSelect label="Categoría" name="categoria" emptyLabel="Todas" defaultValue={input.category}
+              options={categories.map(({ slug, name }) => ({ value: slug, label: name }))} />
             <Label className={field}>Precio mínimo (S/)<Input name="min" defaultValue={input.minText} inputMode="decimal" maxLength={12} className="bg-card" {...priceError} /></Label>
             <Label className={field}>Precio máximo (S/)<Input name="max" defaultValue={input.maxText} inputMode="decimal" maxLength={12} className="bg-card" {...priceError} /></Label>
             {Array.from(attributes, ([name, values]) => (
-              <Label className={`${field} capitalize`} key={name}>{name}
-                <NativeSelect name={`op.${name}`} defaultValue={input.attributes.find((item) => item.name === name)?.value ?? ""}>
-                  <option value="">Cualquiera</option>
-                  {values.map((value) => <option key={value} value={value}>{value}</option>)}
-                </NativeSelect>
-              </Label>
+              <FormSelect key={name} label={name} name={`op.${name}`} emptyLabel="Cualquiera"
+                defaultValue={input.attributes.find((item) => item.name === name)?.value}
+                options={values.map((value) => ({ value, label: value }))} />
             ))}
           </div>
         </details>
@@ -57,22 +51,7 @@ export default async function Catalog({ searchParams }: PageProps<"/">) {
       {input.error && <p className="text-destructive" role="alert" id="price-error">{input.error}</p>}
       {!input.error && !products.length && <p role="status">No encontramos productos en esta página. <Link href="/">Ver todo</Link></p>}
       <ul className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,9.5rem),1fr))] gap-4 md:grid-cols-[repeat(auto-fill,minmax(15.5rem,1fr))]">
-        {products.map(({ id, slug, name, price, available, photo }, index) => (
-          <li key={id}>
-            <Card className="group h-full gap-0 py-0 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
-              <Link href={`/producto/${slug}`} className="block h-full rounded-xl p-2 text-foreground no-underline">
-                {photo && <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
-                  <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
-                    <ProductPhoto photo={{ ...photo, src: photo.smallSrc ?? photo.src }} primary={index < 2} sizes="(min-width: 768px) 270px, 50vw" />
-                  </div>
-                </div>}
-                <h2 className="mt-2 mb-1 text-lg leading-snug wrap-anywhere">{name}</h2>
-                <p className="mb-2">Desde {formatPrice(price)}</p>
-                <Badge variant="outline" className={available ? "border-primary text-primary" : "border-warning text-warning"}>{available ? "Disponible" : "Agotado"}</Badge>
-              </Link>
-            </Card>
-          </li>
-        ))}
+        {products.map((product, index) => <li key={product.id}><ProductCard product={product} priority={index < 2} /></li>)}
       </ul>
       {(input.page > 1 || hasNext) && <nav className="my-6 flex flex-wrap items-center gap-4" aria-label="Paginación">
         {input.page > 1 && <Button asChild variant="outline"><Link href={catalogHref(input, input.page - 1)}>Anterior</Link></Button>}

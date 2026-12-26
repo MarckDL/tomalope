@@ -1,8 +1,8 @@
 "use client";
 
+import { FormSelect } from "@/components/form-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { slugify } from "@/modules/catalog/application/input";
 
@@ -21,10 +21,8 @@ export function ProductFields({ choices, record }: {
 }) {
   return <>
     <NameFields name={record?.name} slug={record?.slug} maxLength={150} />
-    <Label className="grid gap-1.5">Categoría<NativeSelect name="categoryId" defaultValue={record?.categoryId ?? ""} required>
-      <option value="">Selecciona una categoría</option>
-      {choices.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
-    </NativeSelect></Label>
+    <FormSelect label="Categoría" name="categoryId" placeholder="Selecciona una categoría" required defaultValue={record?.categoryId}
+      options={choices.map(({ id, name }) => ({ value: id, label: name }))} />
     <Label className="grid gap-1.5">Descripción<Textarea className="bg-card" name="description" defaultValue={record?.description} required maxLength={2500} rows={3} /></Label>
   </>;
 }

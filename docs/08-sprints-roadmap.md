@@ -60,4 +60,4 @@ Durante S1–S2 avanzar la afiliación de la pasarela y la definición contable 
 
 S2 declara Sharp directamente para validar y convertir imágenes, y `tsx` para ejecutar los comandos de seed y alta. Las dos versiones ya estaban resueltas en el lockfile de S1.
 
-Pasaron lint, TypeScript, siete unitarias y el build. Se aplicaron S1 y S2 en PostgreSQL embebido y pasaron seis comprobaciones de integración y regresión. La prueba S1 con dos conexiones independientes se omitió en ese motor. Compose y Playwright quedan por validar en la laptop, porque el puerto 55432 no respondió y la sesión carecía de acceso a Docker.
+Verificado el 26 de diciembre en la laptop con PostgreSQL 18.6 de Compose: pasan lint, TypeScript, build, 8 unitarias, 7 de integración (incluida la de dos conexiones) y 9 de navegador en móvil emulado y escritorio (1 omitida: el panel solo se prueba en escritorio). La migración S2 se aplicó sobre un volumen que venía de S1. Pendiente: revisión de la segunda persona, prueba en un celular físico y, antes del piloto, imágenes en almacenamiento de objetos y recuperación de acceso del propietario.

@@ -4,9 +4,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { identifier } from "@/modules/catalog/application/input";
 import { editorData } from "@/modules/catalog/infrastructure/manage";
+import { FormSelect } from "@/components/form-select";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { NativeSelect } from "@/components/ui/native-select";
 import { category } from "@/modules/catalog/infrastructure/schema";
 import { getDatabase } from "@/server/db/runtime";
 import { catalogOwner } from "@/server/owner-auth";
@@ -35,9 +35,8 @@ export default async function ProductEditor({ params }: PageProps<"/admin/catalo
       <h2>Publicación</h2>
       {record.status === "published" && <Link className="inline-flex min-h-11 items-center" href={`/producto/${record.slug}`}>Ver ficha pública</Link>}
       <EditorForm action={edit.bind(null, "publication", id)} title="Cambiar estado" confirm="Archivar es definitivo: el producto no se podrá volver a publicar.">
-        <Label className="grid gap-1.5">Nuevo estado<NativeSelect name="status" defaultValue={record.status}>
-          <option value="draft">Borrador</option><option value="published">Publicado</option><option value="archived">Archivado definitivamente</option>
-        </NativeSelect></Label>
+        <FormSelect key={record.status} label="Nuevo estado" name="status" defaultValue={record.status}
+          options={[{ value: "draft", label: "Borrador" }, { value: "published", label: "Publicado" }, { value: "archived", label: "Archivado definitivamente" }]} />
       </EditorForm>
       <details><summary>Editar datos</summary>
         <EditorForm action={edit.bind(null, "product", id)} title="Guardar producto"><ProductFields choices={choices} record={record} /></EditorForm>
