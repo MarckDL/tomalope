@@ -103,7 +103,7 @@ details[open] > summary .chevron { rotate: 180deg; }
 .auth-item {
   display: grid; place-items: center; width: 2rem; aspect-ratio: 1; border-radius: 0.6rem;
   background: #fff; color: #000; opacity: 0; scale: 0.5; margin-top: 0.25rem;
-  transition: opacity 300ms, scale 500ms cubic-bezier(0.22, 1.4, 0.36, 1), margin 500ms cubic-bezier(0.22, 1.4, 0.36, 1);
+  transition: translate 350ms cubic-bezier(0.5, 0, 0.75, 0), opacity 300ms, scale 500ms cubic-bezier(0.16, 1, 0.3, 1), margin 500ms cubic-bezier(0.16, 1, 0.3, 1);
   margin-bottom: -2.5rem;
 }
 .auth-item svg { width: 60%; height: 60%; }
@@ -113,6 +113,18 @@ details[open] > summary .chevron { rotate: 180deg; }
 .auth:has(input[data-step]):not(:has(input[data-step]:invalid)) .auth-bag { animation: auth-bag 600ms cubic-bezier(0.22, 1, 0.36, 1); }
 @keyframes auth-bag { 30% { transform: rotate(-5deg) scale(1.04); } 65% { transform: rotate(3deg); } }
 @media (width >= 48rem) { .auth-item { width: 3.5rem; } }
+
+/* Ingreso: la bolsa espera, niega o guarda las compras según el estado del formulario. */
+.auth-stage { transform-origin: 50% 25%; }
+.auth:has(form[data-state="pending"]) .auth-stage { animation: auth-swing 700ms ease-in-out infinite alternate; }
+.auth:has(form[data-state="error"]) .auth-stage { animation: auth-no 450ms ease-out; }
+.auth:has(form[data-state="done"]) .auth-stage { animation: auth-packed 450ms cubic-bezier(0.16, 1, 0.3, 1) 300ms; }
+.auth:has(form[data-state="done"]) .auth-item:nth-child(n):nth-child(n) { translate: 0 3.5rem; opacity: 0; transition: translate 350ms cubic-bezier(0.5, 0, 0.75, 0), opacity 100ms 250ms; }
+.auth:has(form[data-state="done"]) .auth-item:nth-child(2):nth-child(n) { transition-delay: 70ms, 320ms; }
+@keyframes auth-swing { from { rotate: -4deg; } to { rotate: 4deg; } }
+@keyframes auth-no { 20%, 60% { translate: -0.5rem; } 40%, 80% { translate: 0.5rem; } }
+@keyframes auth-packed { 40% { translate: 0 -0.9rem; scale: 1.08; } 75% { scale: 1.04 0.95; } }
+@media (width >= 48rem) { .auth:has(form[data-state="done"]) .auth-item:nth-child(n):nth-child(n) { translate: 0 6rem; } }
 
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::details-content, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {

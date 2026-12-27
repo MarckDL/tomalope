@@ -35,10 +35,11 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     // El enlace sale en la terminal del servidor; aquí se simula el paso ya cumplido.
     await connection.db.update(user).set({ emailVerified: true }).where(eq(user.email, email));
     await page.goto("/ingresar?verificado=1");
-    await expect(page.getByRole("status")).toContainText("Correo verificado");
+    await expect(page.getByRole("status").filter({ hasText: "Correo verificado" })).toBeVisible();
     await page.getByLabel("Correo").fill(email);
     await page.getByLabel("Contraseña", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Ingresar" }).click();
+    await expect(page.getByRole("button", { name: "¡Listo!" })).toBeVisible();
 
     await expect(page).toHaveURL(/\/cuenta$/);
     await expect(page.getByText(email)).toBeVisible();

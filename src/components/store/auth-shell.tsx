@@ -10,7 +10,7 @@ export function AuthShell({ active, title, children }: { active: (typeof tabs)[n
     <div className="auth mx-auto grid max-w-4xl overflow-hidden rounded-3xl border bg-card shadow-xl shadow-black/5 md:grid-cols-[1fr_1.1fr]">
       <aside className="flex items-center justify-between gap-4 bg-black px-6 py-5 text-white md:flex-col md:justify-center md:gap-8 md:p-10 dark:border-b md:dark:border-r md:dark:border-b-0">
         <p className="text-2xl leading-tight font-bold tracking-tight md:order-last md:text-center md:text-4xl">¿Te gustó?<br /><span className="text-primary">Tómalo.</span></p>
-        <div aria-hidden="true" className="relative h-28 w-24 shrink-0 md:h-64 md:w-56">
+        <div aria-hidden="true" className="auth-stage relative h-28 w-24 shrink-0 md:h-64 md:w-56">
           <div className="absolute inset-x-0 top-0 flex items-end justify-center gap-1 md:gap-2">
             <span className="auth-item -rotate-12"><Headphones /></span>
             <span className="auth-item -translate-y-2"><Camera /></span>
@@ -26,10 +26,12 @@ export function AuthShell({ active, title, children }: { active: (typeof tabs)[n
         </div>
       </aside>
       <div className="grid content-start gap-5 p-6 md:p-10">
-        <nav aria-label="Acceso" className="grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
+        <nav aria-label="Acceso" className="relative grid grid-cols-2 gap-1 rounded-full bg-muted p-1">
+          {/* Entra desde la pestaña anterior para que se vea el cambio. */}
+          <span aria-hidden="true" className={`absolute inset-y-1 w-[calc(50%-0.375rem)] animate-in rounded-full bg-primary duration-300 ease-out ${active === "/ingresar" ? "left-1 slide-in-from-right-full" : "right-1 slide-in-from-left-full"}`} />
           {tabs.map(({ href, label }) => (
             <Link key={href} href={href} aria-current={href === active ? "page" : undefined}
-              className="grid min-h-11 place-items-center rounded-full text-sm font-semibold text-foreground no-underline transition-colors hover:bg-card aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground">{label}</Link>
+              className="relative grid min-h-11 place-items-center rounded-full text-sm font-semibold text-foreground no-underline transition-colors hover:bg-card aria-[current=page]:text-primary-foreground aria-[current=page]:hover:bg-transparent">{label}</Link>
           ))}
         </nav>
         <h1>{title}</h1>
