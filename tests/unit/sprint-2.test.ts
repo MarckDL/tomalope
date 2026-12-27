@@ -21,7 +21,7 @@ it("valida importes exactos y cantidades enteras", () => {
 
 it("preserva filtros en la página siguiente y muestra errores de precio", () => {
   const query = filters({ q: "termo verde", categoria: "aire-libre", min: "28", "op.color": "verde" });
-  expect(catalogHref(query, 2)).toBe("/?q=termo+verde&categoria=aire-libre&min=28&op.color=verde&pagina=2");
+  expect(catalogHref(query, 2)).toBe("/catalogo?q=termo+verde&categoria=aire-libre&min=28&op.color=verde&pagina=2");
   expect(filters({ min: "90", max: "15" }).error).toContain("mínimo");
 });
 
@@ -40,4 +40,9 @@ it("rechaza archivos inválidos y SVG aunque se presenten como fotos", async () 
 it("propone un slug válido a partir del nombre", () => {
   expect(slugify("  Cámara Ñandú 4K! ")).toBe("camara-nandu-4k");
   expect(slug(slugify("Olla: 2 L / roja"))).toBe("olla-2-l-roja");
+});
+
+it("acepta solo órdenes conocidos y los conserva en el enlace", () => {
+  expect(catalogHref(filters({ orden: "precio-desc" }), 1)).toBe("/catalogo?orden=precio-desc");
+  expect(filters({ orden: "precio; drop table" }).sort).toBe("");
 });

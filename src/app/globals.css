@@ -63,8 +63,8 @@
 
 @utility shell {
   margin-inline: auto;
-  width: min(100% - 2rem, 70rem);
-  @variant md { width: min(100% - 4rem, 70rem); }
+  width: min(100% - 2rem, 80rem);
+  @variant md { width: min(100% - 4rem, 80rem); }
 }
 
 @layer base {
@@ -90,14 +90,6 @@
 }
 
 details[open] > summary .chevron { rotate: 180deg; }
-
-/* En laptop los filtros van siempre visibles. */
-@supports selector(::details-content) {
-  @media (width >= 48rem) {
-    .more-filters > summary { display: none; }
-    .more-filters::details-content { content-visibility: visible; height: auto; }
-  }
-}
 
 /* Bolsa de /ingresar y /registro: cada campo válido hace asomar un objeto. */
 .auth-item {

@@ -27,6 +27,8 @@ Estilos con Tailwind CSS y componentes de shadcn/ui (`src/components/ui`), icono
 | Admin de catálogo, variantes, stock, pedidos, envíos y devoluciones | Dashboard comercial, moderación y permisos delegados |
 | Políticas, soporte y Libro de Reclamaciones | Integraciones y automatización comercial |
 
+La portada (`/`) muestra banner, tres categorías destacadas y novedades; el catálogo con búsqueda, filtros y orden vive en `/catalogo`. Cabecera con buscador y menú de categorías en toda la tienda. La disposición toma como referencia el proyecto anterior TOMALOPE, rehecha con los componentes propios. Antes de publicar: confirmar los derechos de las fotos de `public/images/portada/` y del logo, y las categorías destacadas (están fijas en `src/app/(store)/page.tsx`).
+
 ## Componentes y estados
 
 - Botones primario, secundario y texto. Campo con etiqueta y mensaje asociado. Selector de variantes con nombre de color y talla. Tarjeta de catálogo, paginación, drawer de filtros, galería, aviso, diálogo, stepper y tabla de pedidos.

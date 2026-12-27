@@ -7,18 +7,20 @@ import { provisionOwner } from "../../src/server/provision-owner";
 import { connectCatalogTestDatabase } from "../support/catalog-db";
 import { codeFromTotpUri } from "../support/totp";
 
-test("la portada filtra el catálogo y la ficha muestra el stock de la variante", async ({ page }, testInfo) => {
-  await page.goto("/");
+test("la portada filtra el catálogo y la ficha muestra el stock de la variante", async ({ page }) => {
+  await page.goto("/catalogo");
   await expect(page.getByRole("heading", { name: "Catálogo", exact: true })).toBeVisible();
-  await page.getByLabel("Buscar", { exact: true }).fill("Termo");
-  if (testInfo.project.name === "movil") await page.getByText("Filtros", { exact: true }).click();
-  await page.getByRole("combobox", { name: "Categoría" }).click();
-  await page.getByRole("option", { name: "Aire libre" }).click();
-  await page.getByRole("combobox", { name: "capacidad" }).click();
-  await page.getByRole("option", { name: "500 ml" }).click();
-  await page.getByRole("button", { name: "Aplicar filtros" }).click();
-  await expect(page).toHaveURL(/op\.capacidad=500\+ml/);
+  await page.getByRole("searchbox", { name: "Buscar por nombre" }).fill("Termo");
+  await expect(page).toHaveURL(/q=Termo/);
+  await page.getByRole("combobox", { name: "Ordenar" }).click();
+  await page.getByRole("option", { name: "Precio: menor a mayor" }).click();
+  await expect(page).toHaveURL(/orden=precio-asc/);
+  await page.getByRole("navigation", { name: "Categorías" }).getByRole("link", { name: "Aire libre" }).click();
+  await expect(page).toHaveURL(/categoria=aire-libre/);
   await expect(page.getByRole("link", { name: /Termo Escritorio/ })).toHaveCount(0);
+  await page.getByRole("slider", { name: /Precio máximo/ }).press("ArrowLeft");
+  await expect(page).toHaveURL(/max=990/);
+  await expect(page.getByRole("status")).toHaveText("1 producto encontrado");
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   const card = page.getByRole("link", { name: /Termo Senda/ });
@@ -83,4 +85,29 @@ test("el botón de tema cambia a oscuro y se conserva al recargar", async ({ pag
   await page.reload();
   await expect(page.locator("html")).toHaveClass(/dark/);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+});
+
+test("la portada lleva al catálogo, el buscador funciona y la cabecera no desborda", async ({ page }) => {
+  await page.goto("/");
+  const fits = async () => expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  const axe = async () => expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
+  await expect(page.getByRole("heading", { name: "Novedades" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Ingresar" })).toBeInViewport();
+  await fits();
+  await axe();
+  // Ninguna categoría destacada puede acabar en una lista vacía.
+  await page.getByRole("link", { name: "Joyería" }).click();
+  await expect(page.getByRole("link", { name: /Termo Senda/ })).toBeVisible();
+  await page.getByRole("searchbox", { name: "Buscar productos" }).fill("senda");
+  await page.getByRole("button", { name: "Buscar en la tienda" }).click();
+  await expect(page).toHaveURL(/\/catalogo\?q=senda$/);
+  await expect(page.getByRole("link", { name: /Termo Escritorio/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Todo" }).click();
+  const menu = page.getByRole("dialog", { name: "Categorías" });
+  await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
+  await axe();
+  await menu.getByRole("link", { name: "Aire libre" }).click();
+  await expect(menu).toBeHidden();
+  await expect(page).toHaveURL(/categoria=aire-libre/);
+  await fits();
 });

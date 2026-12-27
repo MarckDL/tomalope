@@ -14,7 +14,7 @@ export function photoView(id: string, alt: string, label = alt): Photo {
 const plain = (value: unknown) => sql`translate(${value}, 'áéíóúüÁÉÍÓÚÜ', 'aeiouuAEIOUU')`;
 
 export async function listCatalog(db: Database, input: CatalogFilters) {
-  if (input.error) return { products: [], hasNext: false };
+  if (input.error) return { products: [], hasNext: false, total: 0 };
   const conditions = [visible, eq(variant.archived, false)];
   if (input.q) {
     const term = `%${input.q.replace(/[!%_]/g, "!$&")}%`;
@@ -30,21 +30,24 @@ export async function listCatalog(db: Database, input: CatalogFilters) {
     conditions.push(exists(db.select({ id: variantValue.variantId }).from(variantValue)
       .where(and(eq(variantValue.variantId, variant.id), eq(variantValue.name, name), eq(variantValue.value, value)))));
   }
+  const price = sql<number>`min(${variant.price})`.mapWith(Number);
+  const byPrice = input.sort === "precio-asc" ? [asc(price)] : input.sort === "precio-desc" ? [desc(price)] : [];
   const rows = await db.select({
     id: product.id, name: product.name, slug: product.slug, description: product.description, category: category.name,
-    price: sql<number>`min(${variant.price})`.mapWith(Number),
+    price,
+    total: sql<number>`count(*) over ()`.mapWith(Number),
     available: sql<boolean>`bool_or(${inventory.onHand} > ${inventory.reserved})`,
   }).from(product).innerJoin(category, eq(category.id, product.categoryId))
     .innerJoin(variant, eq(variant.productId, product.id)).innerJoin(inventory, eq(inventory.variantId, variant.id))
-    .where(and(...conditions)).groupBy(product.id, category.name).orderBy(desc(product.createdAt), desc(product.id))
+    .where(and(...conditions)).groupBy(product.id, category.name).orderBy(...byPrice, desc(product.createdAt), desc(product.id))
     .limit(PAGE_SIZE + 1).offset((input.page - 1) * PAGE_SIZE);
   const current = rows.slice(0, PAGE_SIZE);
-  if (!current.length) return { products: [], hasNext: false };
+  if (!current.length) return { products: [], hasNext: false, total: 0 };
   const images = await db.selectDistinctOn([productImage.productId], { productId: productImage.productId, id: productImage.id, alt: productImage.alt })
     .from(productImage).where(and(inArray(productImage.productId, current.map(({ id }) => id)), eq(productImage.archived, false)))
     .orderBy(asc(productImage.productId), asc(productImage.position));
   const photos = new Map(images.map(({ productId, id, alt }) => [productId, photoView(id, alt)]));
-  return { products: current.map((item) => ({ ...item, photo: photos.get(item.id) })), hasNext: rows.length > PAGE_SIZE && input.page < 1000 };
+  return { products: current.map((item) => ({ ...item, photo: photos.get(item.id) })), hasNext: rows.length > PAGE_SIZE && input.page < 1000, total: rows[0].total };
 }
 
 export async function catalogChoices(db: Database) {

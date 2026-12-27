@@ -72,6 +72,8 @@ export function filters(params: Params) {
   const category = first("categoria");
   const minText = first("min").slice(0, 16);
   const maxText = first("max").slice(0, 16);
+  const rawSort = first("orden");
+  const sort: "" | "precio-asc" | "precio-desc" = rawSort === "precio-asc" || rawSort === "precio-desc" ? rawSort : "";
   const rawPage = first("pagina");
   const page = /^\d{1,4}$/.test(rawPage) ? Math.max(1, Math.min(1000, Number(rawPage))) : 1;
   const attributes = Object.keys(params).filter((key) => key.startsWith("op.") && !key.includes("\0"))
@@ -88,17 +90,17 @@ export function filters(params: Params) {
     if (!(cause instanceof CatalogError)) throw cause;
     error = cause.message;
   }
-  return { q, category: /^[a-z0-9-]{1,100}$/.test(category) ? category : "", minText, maxText, min, max, attributes, page, error };
+  return { q, category: /^[a-z0-9-]{1,100}$/.test(category) ? category : "", minText, maxText, min, max, attributes, sort, page, error };
 }
 
 export type CatalogFilters = ReturnType<typeof filters>;
 
 export function catalogHref(input: CatalogFilters, page: number) {
   const params = new URLSearchParams();
-  for (const [name, value] of Object.entries({ q: input.q, categoria: input.category, min: input.minText, max: input.maxText })) {
+  for (const [name, value] of Object.entries({ q: input.q, categoria: input.category, min: input.minText, max: input.maxText, orden: input.sort })) {
     if (value) params.set(name, value);
   }
   for (const { name, value } of input.attributes) params.set(`op.${name}`, value);
   if (page > 1) params.set("pagina", String(page));
-  return params.size ? `/?${params}` : "/";
+  return params.size ? `/catalogo?${params}` : "/catalogo";
 }

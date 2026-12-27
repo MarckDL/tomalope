@@ -21,22 +21,25 @@ export function ProductCard({ product, priority }: {
   const stock = <Badge variant={available ? "default" : "outline"} className={available ? "" : "border-warning text-warning"}>{available ? "Disponible" : "Agotado"}</Badge>;
 
   return (
-    <Card className="group h-full gap-0 py-0 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
+    <Card className="group h-full gap-0 overflow-hidden py-0 transition duration-300 hover:shadow-xl">
       {/* Sigue siendo un enlace: Ctrl/Cmd+clic y sin JavaScript abren la ficha. */}
-      <Link ref={link} href={`/producto/${slug}`} aria-haspopup="dialog" className="block h-full rounded-xl p-2 text-foreground no-underline"
+      <Link ref={link} href={`/producto/${slug}`} aria-haspopup="dialog" className="relative block h-full rounded-xl text-foreground no-underline"
         onClick={(event) => {
           if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
           setOpen(true);
         }}>
-        {small && <div className="relative aspect-square overflow-hidden rounded-lg bg-muted">
+        {small && <div className="relative aspect-[4/5] overflow-hidden bg-muted">
           <div className="absolute inset-0 transition-transform duration-500 group-hover:scale-105">
             <ProductPhoto photo={small} primary={priority} sizes="(min-width: 768px) 270px, 50vw" />
           </div>
         </div>}
-        <h2 className="mt-2 mb-1 text-lg leading-snug wrap-anywhere">{name}</h2>
-        <p className="mb-2">Desde {formatPrice(price)}</p>
-        {stock}
+        {!available && <span className="absolute top-3 left-3 rounded-sm bg-black px-3 py-1 text-xs font-bold tracking-widest text-white uppercase">Agotado</span>}
+        <div className="grid gap-1 p-3">
+          <p className="text-xs font-semibold tracking-wider text-muted-foreground uppercase wrap-anywhere">{category}</p>
+          <h2 className="text-base leading-snug wrap-anywhere">{name}</h2>
+          <p className="mt-1 font-bold md:text-lg">Desde {formatPrice(price)}</p>
+        </div>
       </Link>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[calc(100dvh-2rem)] overflow-y-auto sm:max-w-2xl sm:grid-cols-2"
