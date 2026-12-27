@@ -66,6 +66,8 @@ Verificado el 26 de diciembre en la laptop con PostgreSQL 18.6 de Compose: pasan
 
 Primera entrega (26 de diciembre): registro con verificación de correo, ingreso, cuenta y cierre de sesión ([diseño](superpowers/specs/2026-12-26-registro-e-ingreso-design.md)). La contraseña se crea desde el enlace del correo (Resend), lo que también sirve para recuperarla. Pendiente: direcciones, decisión del DNI, carrito persistente y códigos de respaldo del propietario.
 
+Segunda entrega (27 de diciembre): ingreso con Google (probado en local con una cuenta real), menú de usuario en la cabecera y edición del nombre en Mi cuenta.
+
 Antes de activar un proveedor de correo (hoy el registro solo funciona en local):
 
 - Verificar un dominio propio en el proveedor de correo (Resend); sin él solo llega a la cuenta del titular.
