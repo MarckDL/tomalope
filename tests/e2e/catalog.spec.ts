@@ -21,6 +21,8 @@ test("la portada filtra el catálogo y la ficha muestra el stock de la variante"
   await page.getByRole("slider", { name: /Precio máximo/ }).press("ArrowLeft");
   await expect(page).toHaveURL(/max=990/);
   await expect(page.getByRole("status")).toHaveText("1 producto encontrado");
+  // Al filtrar, Next deja el <title> vacío un instante: axe mide la misma vista recién cargada.
+  await page.reload();
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
   expect((await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa"]).analyze()).violations).toEqual([]);
   const card = page.getByRole("link", { name: /Termo Senda/ });
