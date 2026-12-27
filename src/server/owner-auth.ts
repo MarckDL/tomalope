@@ -3,11 +3,16 @@ import { getDatabase } from "./db/runtime";
 
 let auth: ReturnType<typeof createAuthProbe> | undefined;
 
+const isLocal = (hostname: string) => ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
+
+// Aún no hay proveedor de correo: el enlace solo se imprime en un entorno local.
+export const signUpEnabled = () => isLocal(new URL(ownerAuthConfig().origin).hostname);
+
 export function ownerAuthConfig() {
   const url = new URL(process.env.APP_URL ?? "");
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!secret || secret.length < 32) throw new Error("Configura BETTER_AUTH_SECRET.");
-  if (!["localhost", "127.0.0.1", "[::1]"].includes(url.hostname)
+  if (!isLocal(url.hostname)
     && (url.protocol !== "https:" || secret === "tomalope-local-only-synthetic-auth-secret-2026")) {
     throw new Error("El panel publicado requiere HTTPS y un secreto propio.");
   }
@@ -16,7 +21,9 @@ export function ownerAuthConfig() {
 
 export function getOwnerAuth() {
   const { origin, secret } = ownerAuthConfig();
-  auth ??= createAuthProbe(getDatabase(), origin, secret, false);
+  auth ??= createAuthProbe(getDatabase(), origin, secret, false, signUpEnabled()
+    ? (email, link) => console.log(`[correo local] Verifica ${email}: ${link}`)
+    : undefined);
   return auth;
 }
 

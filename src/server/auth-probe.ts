@@ -1,18 +1,52 @@
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { twoFactor } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { hasOwnerAccess } from "../modules/identity/owner-access";
 import type { Database } from "./db/connection";
 import * as schema from "./db/schema";
 
-export function createAuthProbe(db: Database, baseURL: string, secret: string, allowProvisioning = true) {
+export const VERIFIED_PATH = "/ingresar?verificado=1";
+
+// allowProvisioning es solo para el alta de propietarios por consola: sin verificación ni límite de intentos.
+export function createAuthProbe(
+  db: Database, baseURL: string, secret: string, allowProvisioning = true,
+  sendVerification?: (email: string, url: string) => void,
+) {
   return betterAuth({
     appName: "Tomalope",
     baseURL,
     secret,
     database: drizzleAdapter(db, { provider: "pg", schema }),
-    emailAndPassword: { enabled: true, disableSignUp: !allowProvisioning },
+    emailAndPassword: {
+      enabled: true,
+      // Sin forma de enviar el enlace nadie podría verificar: el registro se cierra.
+      disableSignUp: !allowProvisioning && !sendVerification,
+      requireEmailVerification: !allowProvisioning,
+      minPasswordLength: 10,
+    },
+    emailVerification: sendVerification && {
+      sendOnSignIn: true,
+      sendVerificationEmail: async ({ user, url }) => {
+        const link = new URL(url);
+        link.searchParams.set("callbackURL", VERIFIED_PATH);
+        sendVerification(user.email, link.toString());
+      },
+    },
+    hooks: {
+      before: createAuthMiddleware(async (context) => {
+        if (context.path !== "/sign-up/email" || allowProvisioning) return;
+        const name = typeof context.body?.name === "string" ? context.body.name.trim() : "";
+        if (!name || name.length > 100) throw new APIError("BAD_REQUEST", { message: "Nombre inválido." });
+        return { context: { body: { ...context.body, name, image: undefined } } };
+      }),
+    },
+    databaseHooks: allowProvisioning ? undefined : {
+      user: { create: { after: async (user) => {
+        await db.insert(schema.userRole).values({ userId: user.id, roleCode: "customer" });
+      } } },
+    },
     rateLimit: { enabled: !allowProvisioning },
     session: { cookieCache: { enabled: false } },
     plugins: [twoFactor({ trustDeviceMaxAge: 0 })],

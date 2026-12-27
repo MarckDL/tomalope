@@ -135,6 +135,8 @@ it("mantiene el enrolamiento al reintentar y da rol de propietario tras MFA", as
     })).rejects.toThrow(/correo ya está registrado/);
     expect(await db.select().from(userRole).where(eq(userRole.userId, id))).toMatchObject([{ roleCode: "owner" }]);
     expect(await db.select().from(session).where(eq(session.userId, id))).toEqual([]);
+    // Con S3 el ingreso exige correo verificado: el alta de propietario debe dejarlo así.
+    expect(await db.select({ ok: user.emailVerified }).from(user).where(eq(user.id, id))).toEqual([{ ok: true }]);
   } finally {
     if (id) await db.delete(user).where(eq(user.id, id));
   }

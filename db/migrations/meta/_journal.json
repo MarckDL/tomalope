@@ -15,6 +15,13 @@
       "when": 1795098170111,
       "tag": "0001_s2_catalog_inventory",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798330515244,
+      "tag": "0002_verifica_propietarios",
+      "breakpoints": true
     }
   ]
 }

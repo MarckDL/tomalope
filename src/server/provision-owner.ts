@@ -68,6 +68,8 @@ export async function provisionOwner(
     await db.transaction(async (tx) => {
       await tx.delete(session).where(eq(session.userId, newUser.id));
       await tx.insert(userRole).values({ userId: newUser.id, roleCode: OWNER_ROLE });
+      // El propietario se crea desde el servidor: no pasa por el enlace de verificación.
+      await tx.update(user).set({ emailVerified: true }).where(eq(user.id, newUser.id));
     });
     return newUser.id;
   } catch (error) {
