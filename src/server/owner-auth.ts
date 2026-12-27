@@ -20,9 +20,14 @@ export function ownerAuthConfig() {
   return { origin: url.origin, secret };
 }
 
+export function googleConfig() {
+  const clientId = process.env.GOOGLE_CLIENT_ID, clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  return clientId && clientSecret ? { clientId, clientSecret, prompt: "select_account" as const } : undefined;
+}
+
 export function getOwnerAuth() {
   const { origin, secret } = ownerAuthConfig();
-  auth ??= createAuthProbe(getDatabase(), origin, secret, false, signUpEnabled() ? sendPasswordEmail : undefined);
+  auth ??= createAuthProbe(getDatabase(), origin, secret, false, signUpEnabled() ? sendPasswordEmail : undefined, googleConfig());
   return auth;
 }
 

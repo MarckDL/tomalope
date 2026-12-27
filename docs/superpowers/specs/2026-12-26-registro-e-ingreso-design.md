@@ -15,3 +15,5 @@ Estado: aprobado el 26 de diciembre. Cubre la primera parte de RF-03.
 **Fuera de alcance.** Recuperar contraseña, direcciones, carrito, DNI, códigos de respaldo.
 
 **Cambio (26 de diciembre).** El registro pide solo nombre y correo; la contraseña se crea en `/crear-clave` desde el enlace enviado por Resend. Sustituye la contraseña en el registro, porque permitía reservar correos ajenos.
+
+**Google (26 de diciembre).** Se añade a pedido con Better Auth. Los propietarios quedan excluidos porque el segundo factor solo se exige al ingresar con contraseña.

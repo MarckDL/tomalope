@@ -60,3 +60,12 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await connection.close();
   }
 });
+
+test("el botón de Google lleva a la pantalla de Google con la URL de retorno correcta", async ({ page, baseURL }, testInfo) => {
+  test.skip(testInfo.project.name === "escritorio", "Recorrido en móvil; el flujo no cambia en escritorio.");
+  let target = "";
+  await page.route("https://accounts.google.com/**", (route) => { target = route.request().url(); return route.fulfill({ body: "Google" }); });
+  await page.goto("/ingresar");
+  await page.getByRole("button", { name: "Continuar con Google" }).click();
+  await expect.poll(() => target).toContain(encodeURIComponent(`${baseURL}/api/auth/callback/google`));
+});

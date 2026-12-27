@@ -3,6 +3,7 @@ import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
 import { twoFactor } from "better-auth/plugins";
+import type { GoogleOptions } from "better-auth/social-providers";
 import { eq } from "drizzle-orm";
 import { hasOwnerAccess } from "../modules/identity/owner-access";
 import type { Database } from "./db/connection";
@@ -12,6 +13,7 @@ import * as schema from "./db/schema";
 export function createAuthProbe(
   db: Database, baseURL: string, secret: string, allowProvisioning = true,
   sendLink?: (email: string, url: string) => void | Promise<void>,
+  google?: GoogleOptions,
 ) {
   // La contraseña la crea quien abre el correo: así nadie puede reservar una cuenta ajena.
   const sendPasswordLink = async ({ user }: { user: { email: string } }) => {
@@ -42,6 +44,7 @@ export function createAuthProbe(
       },
     },
     emailVerification: sendLink && { sendOnSignIn: true, sendVerificationEmail: sendPasswordLink },
+    socialProviders: google ? { google } : undefined,
     hooks: {
       before: createAuthMiddleware(async (context) => {
         if (context.path !== "/sign-up/email" || allowProvisioning) return;
@@ -51,6 +54,12 @@ export function createAuthProbe(
       }),
     },
     databaseHooks: allowProvisioning ? undefined : {
+      // Google no pasa por el segundo factor: un propietario solo entra con contraseña y TOTP.
+      session: { create: { before: async (session, context) => {
+        if (context?.path !== "/sign-in/social" && !context?.path.startsWith("/callback")) return;
+        const roles = await db.select({ code: schema.userRole.roleCode }).from(schema.userRole).where(eq(schema.userRole.userId, session.userId));
+        if (roles.some(({ code }) => code === "owner")) return false;
+      } } },
       user: { create: { after: async (user) => {
         await db.insert(schema.userRole).values({ userId: user.id, roleCode: "customer" });
       } } },

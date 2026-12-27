@@ -43,6 +43,10 @@ En `/registro` un comprador deja nombre y correo y recibe un enlace para crear s
 
 Para enviar correos reales, pon tu clave de [Resend](https://resend.com) en `EMAIL_API_KEY` dentro de `.env` y reinicia. Sin clave y con `APP_URL` local, el enlace aparece en la terminal (`[correo local]`).
 
+### Ingreso con Google
+
+En [Google Cloud Console](https://console.cloud.google.com/apis/credentials) crea un «ID de cliente de OAuth» de tipo aplicación web con la URI de redirección `http://localhost:3000/api/auth/callback/google`, y copia el ID y el secreto en `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` dentro de `.env`. Sin ellos el botón no aparece. Las cuentas de propietario no pueden entrar con Google, porque se saltaría el segundo factor.
+
 ## Panel de propietarios
 
 Para el alta inicial desde Fish, ingresa una contraseña de 14 a 128 caracteres y añade la URI TOTP que devuelve el comando a tu aplicación de autenticación. El comando asigna el rol cuando verificas el código.

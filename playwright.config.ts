@@ -17,7 +17,7 @@ export default defineConfig({
   ],
   webServer: {
     command: "pnpm catalog:seed && pnpm start --hostname 127.0.0.1 --port 3100",
-    env: { APP_URL: baseURL, EMAIL_API_KEY: "" },
+    env: { APP_URL: baseURL, EMAIL_API_KEY: "", GOOGLE_CLIENT_ID: "sintetico", GOOGLE_CLIENT_SECRET: "sintetico" },
     url: `${baseURL}/api/health`,
     reuseExistingServer: false,
     timeout: 60_000,
