@@ -78,3 +78,12 @@ it("rechaza contraseñas cortas, nombres vacíos y enlaces manipulados", async (
   const [row] = await connection.db.select().from(user).where(eq(user.email, email));
   expect(row.emailVerified).toBe(false);
 });
+
+it("no guarda imagen del cliente ni acepta caracteres de control", async () => {
+  // Un NUL solo fallaba al insertar: la respuesta delataba si el correo existía.
+  expect((await post("sign-up/email", { name: "a\u0000b", email: newEmail(), password })).status).toBe(400);
+  const email = newEmail();
+  expect((await signUp(email, { image: "https://evil.example/\u0000.png" })).status).toBe(200);
+  const [row] = await connection.db.select().from(user).where(eq(user.email, email));
+  expect(row.image).toBeFalsy();
+});

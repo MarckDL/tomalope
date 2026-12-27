@@ -38,8 +38,8 @@ export function createAuthProbe(
       before: createAuthMiddleware(async (context) => {
         if (context.path !== "/sign-up/email" || allowProvisioning) return;
         const name = typeof context.body?.name === "string" ? context.body.name.trim() : "";
-        if (!name || name.length > 100) throw new APIError("BAD_REQUEST", { message: "Nombre inválido." });
-        return { context: { body: { ...context.body, name, image: undefined } } };
+        if (!name || name.length > 100 || /\p{Cc}/u.test(name)) throw new APIError("BAD_REQUEST", { message: "Nombre inválido." });
+        return { context: { body: { ...context.body, name, image: "" } } };
       }),
     },
     databaseHooks: allowProvisioning ? undefined : {

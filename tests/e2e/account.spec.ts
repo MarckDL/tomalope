@@ -54,3 +54,7 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await connection.close();
   }
 });
+
+test("HEAD sobre la autenticación no rompe el servidor", async ({ request }) => {
+  expect((await request.head("/api/auth/verify-email")).status()).toBeLessThan(500);
+});

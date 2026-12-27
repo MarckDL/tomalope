@@ -6,7 +6,7 @@ const paths = {
 };
 
 async function handle(request: Request, { params }: RouteContext<"/api/auth/[...segments]">) {
-  if (!paths[request.method as keyof typeof paths].has((await params).segments.join("/"))) return new Response(null, { status: 404 });
+  if (!paths[request.method as keyof typeof paths]?.has((await params).segments.join("/"))) return new Response(null, { status: 404 });
   return getOwnerAuth().handler(request);
 }
 
