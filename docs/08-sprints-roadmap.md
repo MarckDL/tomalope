@@ -61,3 +61,7 @@ Durante S1–S2 avanzar la afiliación de la pasarela y la definición contable 
 S2 declara Sharp directamente para validar y convertir imágenes, y `tsx` para ejecutar los comandos de seed y alta. Las dos versiones ya estaban resueltas en el lockfile de S1.
 
 Verificado el 26 de diciembre en la laptop con PostgreSQL 18.6 de Compose: pasan lint, TypeScript, build, 8 unitarias, 7 de integración (incluida la de dos conexiones) y 9 de navegador en móvil emulado y escritorio (1 omitida: el panel solo se prueba en escritorio). La migración S2 se aplicó sobre un volumen que venía de S1. Pendiente: revisión de la segunda persona, prueba en un celular físico y, antes del piloto, imágenes en almacenamiento de objetos y recuperación de acceso del propietario.
+
+## Avance de S3
+
+Primera entrega (26 de diciembre): registro con verificación de correo, ingreso, cuenta y cierre de sesión ([diseño](superpowers/specs/2026-12-26-registro-e-ingreso-design.md)). Pendiente: proveedor de correo, recuperación de contraseña, direcciones, decisión del DNI, carrito persistente y códigos de respaldo del propietario.

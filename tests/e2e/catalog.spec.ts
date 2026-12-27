@@ -53,7 +53,8 @@ test("el panel exige MFA y bloquea al propietario tras revocarle el rol", async 
   try {
     await page.goto("/admin/catalogo");
     await expect(page).toHaveURL(/\/admin\/acceso$/);
-    expect((await page.request.post("/api/auth/sign-up/email", { data: { email, password } })).status()).toBe(404);
+    // El registro es de clientes; activar MFA sigue reservado al alta de propietarios.
+    expect((await page.request.post("/api/auth/two-factor/enable", { data: { password } })).status()).toBe(404);
     actor = await provisionOwner(connection.db, { origin: baseURL, secret }, { email, password }, async (value) => {
       uri = value;
       return codeFromTotpUri(value);

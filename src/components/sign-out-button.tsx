@@ -4,13 +4,13 @@ import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
-export function OwnerSignOut() {
+export function SignOutButton({ to = "/admin/acceso" }: { to?: "/admin/acceso" | "/ingresar" }) {
   const router = useRouter();
   const [error, action, pending] = useActionState(async () => {
     try {
       const response = await fetch("/api/auth/sign-out", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
       if (response.ok) {
-        router.replace("/admin/acceso");
+        router.replace(to);
         router.refresh();
         return "";
       }

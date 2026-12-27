@@ -37,6 +37,10 @@ Abre [el catálogo](http://localhost:3000). En Termo Senda, cambia la foto y sel
 
 PostgreSQL escucha en `127.0.0.1:55432`. Si cambias ese puerto en `.env`, actualiza ambas URLs de conexión. `DATABASE_MIGRATION_URL` se usa para DDL y `DATABASE_URL` identifica al rol de ejecución. Las contraseñas de Compose y el secreto de auth corresponden al entorno sintético local. `docker compose stop postgres` detiene la base local y conserva el volumen.
 
+## Cuentas de clientes
+
+En `/registro` un comprador crea su cuenta y en `/ingresar` entra a `/cuenta`. No hay proveedor de correo: con `APP_URL` local, el enlace de verificación aparece en la terminal del servidor (`[correo local]`); con cualquier otra dirección el registro queda cerrado. Aplica antes `pnpm db:migrate`.
+
 ## Panel de propietarios
 
 Para el alta inicial desde Fish, ingresa una contraseña de 14 a 128 caracteres y añade la URI TOTP que devuelve el comando a tu aplicación de autenticación. El comando asigna el rol cuando verificas el código.
