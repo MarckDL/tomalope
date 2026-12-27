@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 
 type State = { error?: string; done?: boolean };
 
-export function LoginForm() {
+export function LoginForm({ back = "/cuenta" }: { back?: string }) {
   const router = useRouter();
   const [{ error, done }, action, pending] = useActionState(async (_: State, form: FormData): Promise<State> => {
     try {
@@ -33,9 +33,9 @@ export function LoginForm() {
   useEffect(() => {
     if (!done) return;
     const wait = matchMedia("(prefers-reduced-motion: reduce)").matches ? 600 : 800;
-    const timer = setTimeout(() => { router.replace("/cuenta"); router.refresh(); }, wait);
+    const timer = setTimeout(() => { router.replace(back); router.refresh(); }, wait);
     return () => clearTimeout(timer);
-  }, [done, router]);
+  }, [done, router, back]);
   return (
     <form method="post" className="grid gap-4" data-state={done ? "done" : pending ? "pending" : error ? "error" : undefined} onSubmit={(event) => {
       event.preventDefault();

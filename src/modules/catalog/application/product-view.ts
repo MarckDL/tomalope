@@ -7,5 +7,5 @@ export type ProductView = {
   categorySlug?: string;
   description: string;
   images: Photo[];
-  variants: { label: string; priceInCents: number; available: boolean }[];
+  variants: { id?: string; label: string; priceInCents: number; available: boolean; stock?: number }[];
 };

@@ -11,6 +11,7 @@ loadEnvConfig(process.cwd());
 // Un solo recorrido por ejecución: el límite de intentos de ingreso es compartido.
 test("un cliente se registra, verifica su correo, ingresa y cierra sesión", async ({ page }, testInfo) => {
   test.skip(testInfo.project.name === "escritorio", "Recorrido en móvil; el flujo no cambia en escritorio.");
+  test.setTimeout(90_000);
   const connection = connectCatalogTestDatabase();
   const email = `s3-e2e-${randomUUID()}@example.test`;
   const password = "cliente-sintetico-e2e";
@@ -54,6 +55,45 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await page.goto("/admin/catalogo");
     await expect(page.getByLabel("Nuevo producto")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /catálogo/i })).toHaveCount(0);
+
+    // Carrito: desde la ficha, desde la tarjeta y el modal, ajustar, recargar y vaciar.
+    const toast = page.getByRole("region", { name: /Aviso/ });
+    const count = (units: number) => page.getByRole("link", { name: `Carrito: ${units} ${units === 1 ? "unidad" : "unidades"}` });
+    await page.goto("/producto/termo-senda");
+    await page.getByRole("button", { name: "Agregar una unidad" }).click();
+    await page.getByRole("button", { name: "Agregar al carrito" }).click();
+    await expect(toast).toContainText("Agregado al carrito con éxito");
+    await expect(count(2)).toBeVisible();
+    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
+    await axe();
+    await page.goto("/catalogo");
+    await page.getByRole("button", { name: "Agregar Termo Senda al carrito" }).click();
+    const dialog = page.getByRole("dialog", { name: "Termo Senda" });
+    await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
+    await axe();
+    await dialog.getByRole("button", { name: "Agregar al carrito" }).click();
+    await expect(dialog).toBeHidden();
+    await expect(count(3)).toBeVisible();
+    await toast.getByRole("link", { name: "Ver carrito" }).click();
+    await expect(page.getByRole("heading", { name: "Bolsa de compras" })).toBeVisible();
+    await page.getByRole("button", { name: "Agregar una unidad" }).click();
+    await expect(count(4)).toBeVisible();
+    await page.reload();
+    await expect(page.getByRole("group", { name: "Cantidad de Termo Senda" })).toContainText("4");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await axe();
+    await page.getByRole("button", { name: "Eliminar Termo Senda" }).click();
+    await expect(page.getByRole("heading", { name: "Tu bolsa de compras está vacía" })).toBeVisible();
+
+    // Sin sesión: "Agregar" lleva a ingresar y vuelve al producto.
+    await page.context().clearCookies();
+    await page.goto("/producto/termo-senda");
+    await page.getByRole("button", { name: "Agregar al carrito" }).click();
+    await expect(page).toHaveURL(/\/ingresar\?volver=\/producto\/termo-senda$/);
+    await page.getByLabel("Correo").fill(email);
+    await page.getByLabel("Contraseña", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Ingresar" }).click();
+    await expect(page).toHaveURL("/producto/termo-senda");
 
     await page.goto("/cuenta");
     await page.getByRole("button", { name: "Mi cuenta: Marta" }).click();

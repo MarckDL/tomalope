@@ -36,6 +36,13 @@
       "when": 1798391940770,
       "tag": "0004_protege_historial",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1798394506802,
+      "tag": "0005_carrito",
+      "breakpoints": true
     }
   ]
 }

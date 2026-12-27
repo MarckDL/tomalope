@@ -5,12 +5,13 @@ import Link from "next/link";
 import { useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import type { ProductView } from "@/modules/catalog/application/product-view";
+import { AddToCart } from "./add-to-cart";
 import { ProductPhoto } from "./product-photo";
+import { VariantPicker } from "./variant-picker";
 import { formatPrice } from "@/modules/catalog/format-price";
 
-export function ProductDetails({ product, demo = false }: { product: ProductView; demo?: boolean }) {
+export function ProductDetails({ product, slug, demo = false }: { product: ProductView; slug?: string; demo?: boolean }) {
   const [imageIndex, setImageIndex] = useState(0);
   const [variantIndex, setVariantIndex] = useState(0);
   const image = product.images[imageIndex];
@@ -53,18 +54,12 @@ export function ProductDetails({ product, demo = false }: { product: ProductView
           </Badge>
         </div>
         <p className="mt-4 max-w-[42ch] text-muted-foreground">{product.description}</p>
-        <fieldset className="mt-6 min-w-0">
-          <legend className="mb-2 font-bold">{demo ? "Capacidad" : product.optionName ?? "Variante"}</legend>
-          <div className="flex flex-wrap gap-2">
-            {product.variants.map((option, index) => (
-              <label className="relative inline-flex max-w-full cursor-pointer" key={option.label}>
-                <input type="radio" name="variant" value={option.label} checked={index === variantIndex} onChange={() => setVariantIndex(index)} className="peer absolute opacity-0" />
-                <span className={cn("grid min-h-11 place-items-center rounded-lg border border-input bg-card px-3.5 wrap-anywhere transition-colors duration-200 hover:border-link peer-checked:border-link peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring", !option.available && "border-dashed line-through")}>{option.label}</span>
-                {!option.available && <span className="sr-only">, agotado</span>}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        <div className="mt-6">
+          <VariantPicker legend={demo ? "Capacidad" : product.optionName ?? "Variante"} variants={product.variants} selected={variantIndex} onSelect={setVariantIndex} />
+        </div>
+        {variant.id && slug && <div className="mt-6 border-t pt-6">
+          <AddToCart key={variant.id} slug={slug} name={product.name} photo={product.images[0]} variant={variant} />
+        </div>}
         {demo && <div className="mt-6 border-t pt-6">
           <Button type="button" size="lg" className="h-12 w-full" disabled aria-describedby="demo-message">Añadir al carrito</Button>
           <p id="demo-message" className="mt-2 text-sm text-muted-foreground">Producto ficticio. Las compras están deshabilitadas en esta demo.</p>

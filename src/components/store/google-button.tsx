@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
-export function GoogleButton() {
+export function GoogleButton({ back = "/cuenta" }: { back?: string }) {
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
   // Al volver atrás desde Google la página se restaura tal cual: el botón debe reactivarse.
   useEffect(() => {
@@ -16,7 +16,7 @@ export function GoogleButton() {
     try {
       const response = await fetch("/api/auth/sign-in/social", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ provider: "google", callbackURL: "/cuenta", errorCallbackURL: "/ingresar?google=1" }),
+        body: JSON.stringify({ provider: "google", callbackURL: back, errorCallbackURL: "/ingresar?google=1" }),
       });
       const { url } = await response.json() as { url?: string };
       if (!response.ok || !url) throw new Error();

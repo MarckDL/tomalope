@@ -18,5 +18,5 @@ export default async function Detail({ params }: PageProps<"/producto/[slug]">) 
   const { slug } = await params;
   const product = await find(slug);
   if (!product) notFound();
-  return <ProductDetails key={slug} product={product} />;
+  return <ProductDetails key={slug} slug={slug} product={product} />;
 }
