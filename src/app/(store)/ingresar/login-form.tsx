@@ -2,9 +2,8 @@
 
 import { startTransition, useActionState } from "react";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { AtSign } from "lucide-react";
+import { Field, FormError, PasswordField, SubmitButton } from "@/components/store/auth-fields";
 
 export function LoginForm() {
   const router = useRouter();
@@ -25,15 +24,15 @@ export function LoginForm() {
     }
   }, "");
   return (
-    <form className="grid gap-3" onSubmit={(event) => {
+    <form className="grid gap-4" onSubmit={(event) => {
       event.preventDefault();
       const data = new FormData(event.currentTarget);
       startTransition(() => action(data));
     }}>
-      <Label className="grid gap-1.5">Correo<Input name="email" type="email" autoComplete="username" maxLength={254} required /></Label>
-      <Label className="grid gap-1.5">Contraseña<Input name="password" type="password" autoComplete="current-password" maxLength={128} required /></Label>
-      {error && <p className="text-destructive" role="alert">{error}</p>}
-      <Button type="submit" disabled={pending}>{pending ? "Ingresando…" : "Ingresar"}</Button>
+      <Field icon={AtSign} label="Correo" name="email" step={1} type="email" autoComplete="username" maxLength={254} />
+      <PasswordField step={2} autoComplete="current-password" />
+      {error && <FormError>{error}</FormError>}
+      <SubmitButton pending={pending} busy="Ingresando…">Ingresar</SubmitButton>
     </form>
   );
 }

@@ -25,7 +25,10 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await axe();
     await page.getByLabel("Nombre").fill("Cliente de prueba");
     await page.getByLabel("Correo").fill(email);
-    await page.getByLabel("Contraseña").fill(password);
+    await page.getByLabel("Contraseña", { exact: true }).fill(password);
+    await page.getByRole("button", { name: "Mostrar contraseña" }).click();
+    await expect(page.getByLabel("Contraseña", { exact: true })).toHaveAttribute("type", "text");
+    await axe();
     await page.getByRole("button", { name: "Crear cuenta" }).click();
     await expect(page.getByRole("status")).toContainText("Revisa tu correo");
 
@@ -34,7 +37,7 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await page.goto("/ingresar?verificado=1");
     await expect(page.getByRole("status")).toContainText("Correo verificado");
     await page.getByLabel("Correo").fill(email);
-    await page.getByLabel("Contraseña").fill(password);
+    await page.getByLabel("Contraseña", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Ingresar" }).click();
 
     await expect(page).toHaveURL(/\/cuenta$/);
@@ -48,7 +51,7 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await page.goto("/cuenta");
     await page.getByRole("button", { name: "Cerrar sesión" }).click();
     await expect(page).toHaveURL(/\/ingresar$/);
-    await expect(page.getByRole("link", { name: "Ingresar" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Ingresar" })).toBeVisible();
   } finally {
     await connection.db.delete(user).where(eq(user.email, email));
     await connection.close();

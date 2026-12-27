@@ -99,6 +99,21 @@ details[open] > summary .chevron { rotate: 180deg; }
   }
 }
 
+/* Bolsa de /ingresar y /registro: cada campo válido hace asomar un objeto. */
+.auth-item {
+  display: grid; place-items: center; width: 2rem; aspect-ratio: 1; border-radius: 0.6rem;
+  background: #fff; color: #000; opacity: 0; scale: 0.5; margin-top: 0.25rem;
+  transition: opacity 300ms, scale 500ms cubic-bezier(0.22, 1.4, 0.36, 1), margin 500ms cubic-bezier(0.22, 1.4, 0.36, 1);
+  margin-bottom: -2.5rem;
+}
+.auth-item svg { width: 60%; height: 60%; }
+.auth:has([data-step="1"]:valid) .auth-item:nth-child(1),
+.auth:has([data-step="2"]:valid) .auth-item:nth-child(2),
+.auth:has([data-step="3"]:valid) .auth-item:nth-child(3) { opacity: 1; scale: 1; margin-bottom: 0; }
+.auth:has(input[data-step]):not(:has(input[data-step]:invalid)) .auth-bag { animation: auth-bag 600ms cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes auth-bag { 30% { transform: rotate(-5deg) scale(1.04); } 65% { transform: rotate(3deg); } }
+@media (width >= 48rem) { .auth-item { width: 3.5rem; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after, ::details-content, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) {
     animation: none !important;

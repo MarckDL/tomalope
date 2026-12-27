@@ -1,9 +1,8 @@
 "use client";
 
 import { startTransition, useActionState } from "react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { AtSign, MailCheck, User } from "lucide-react";
+import { Field, FormError, PasswordField, SubmitButton } from "@/components/store/auth-fields";
 
 type State = { sent?: boolean; error?: string };
 
@@ -20,18 +19,24 @@ export function RegisterForm() {
       return { error: "No se pudo conectar. Intenta otra vez." };
     }
   }, {});
-  if (state.sent) return <p role="status">Revisa tu correo y abre el enlace para activar la cuenta. En este entorno local el enlace aparece en la terminal del servidor.</p>;
+  if (state.sent) return (
+    <div role="status" className="grid animate-in justify-items-center gap-3 py-6 text-center zoom-in-95 fade-in">
+      <span className="grid size-20 place-items-center rounded-full bg-primary text-primary-foreground"><MailCheck aria-hidden="true" className="size-10" /></span>
+      <p className="text-xl font-bold">Revisa tu correo</p>
+      <p className="text-muted-foreground">Abre el enlace para activar la cuenta. En este entorno local el enlace aparece en la terminal del servidor.</p>
+    </div>
+  );
   return (
-    <form className="grid gap-3" onSubmit={(event) => {
+    <form className="grid gap-4" onSubmit={(event) => {
       event.preventDefault();
       const data = new FormData(event.currentTarget);
       startTransition(() => action(data));
     }}>
-      <Label className="grid gap-1.5">Nombre<Input name="name" autoComplete="name" maxLength={100} required /></Label>
-      <Label className="grid gap-1.5">Correo<Input name="email" type="email" autoComplete="email" maxLength={254} required /></Label>
-      <Label className="grid gap-1.5">Contraseña (mínimo 10 caracteres)<Input name="password" type="password" autoComplete="new-password" minLength={10} maxLength={128} required /></Label>
-      {state.error && <p className="text-destructive" role="alert">{state.error}</p>}
-      <Button type="submit" disabled={pending}>{pending ? "Creando…" : "Crear cuenta"}</Button>
+      <Field icon={User} label="Nombre" name="name" step={1} autoComplete="name" maxLength={100} />
+      <Field icon={AtSign} label="Correo" name="email" step={2} type="email" autoComplete="email" maxLength={254} />
+      <PasswordField step={3} minimum={10} autoComplete="new-password" />
+      {state.error && <FormError>{state.error}</FormError>}
+      <SubmitButton pending={pending} busy="Creando…">Crear cuenta</SubmitButton>
     </form>
   );
 }
