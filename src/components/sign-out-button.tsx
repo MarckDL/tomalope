@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
-export function SignOutButton({ to = "/admin/acceso" }: { to?: "/admin/acceso" | "/ingresar" }) {
+export function SignOutButton({ to = "/admin/acceso", variant }: { to?: "/admin/acceso" | "/ingresar"; variant?: "outline" }) {
   const router = useRouter();
   const [error, action, pending] = useActionState(async () => {
     try {
@@ -17,5 +17,5 @@ export function SignOutButton({ to = "/admin/acceso" }: { to?: "/admin/acceso" |
     } catch { /* Show the same message if the network is unavailable. */ }
     return "No se pudo cerrar la sesión.";
   }, "");
-  return <form action={action}><Button disabled={pending}>{pending ? "Cerrando…" : "Cerrar sesión"}</Button>{error && <p role="alert">{error}</p>}</form>;
+  return <form action={action}><Button variant={variant} disabled={pending}>{pending ? "Cerrando…" : "Cerrar sesión"}</Button>{error && <p role="alert">{error}</p>}</form>;
 }

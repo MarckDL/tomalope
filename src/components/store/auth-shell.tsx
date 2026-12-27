@@ -8,7 +8,7 @@ const tabs = [{ href: "/ingresar", label: "Ingresar" }, { href: "/registro", lab
 export function AuthShell({ active, title, children }: { active: (typeof tabs)[number]["href"]; title: string; children: ReactNode }) {
   return (
     <div className="auth mx-auto grid max-w-4xl overflow-hidden rounded-3xl border bg-card shadow-xl shadow-black/5 md:grid-cols-[1fr_1.1fr]">
-      <aside className="flex items-center justify-between gap-4 bg-black px-6 py-5 text-white md:flex-col md:justify-center md:gap-8 md:p-10">
+      <aside className="flex items-center justify-between gap-4 bg-black px-6 py-5 text-white md:flex-col md:justify-center md:gap-8 md:p-10 dark:border-b md:dark:border-r md:dark:border-b-0">
         <p className="text-2xl leading-tight font-bold tracking-tight md:order-last md:text-center md:text-4xl">¿Te gustó?<br /><span className="text-primary">Tómalo.</span></p>
         <div aria-hidden="true" className="relative h-28 w-24 shrink-0 md:h-64 md:w-56">
           <div className="absolute inset-x-0 top-0 flex items-end justify-center gap-1 md:gap-2">

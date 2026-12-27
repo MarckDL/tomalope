@@ -4,7 +4,7 @@ La página móvil abre con búsqueda visible y acceso a categorías. Las tarjeta
 
 | Token | Valor inicial y uso |
 |---|---|
-| Fondo y superficie | Claro `#FAFAF8` y `#FFFFFF`; oscuro `#0D0D0D` y `#171717`. Cabecera siempre negra con el logo. |
+| Fondo y superficie | Claro `#FAFAF8` y `#FFFFFF`; oscuro `#0D0D0D` y `#1c1c1c`. Cabecera siempre negra con el logo. |
 | Texto | `#111111` y secundario `#525252`; en oscuro `#FAFAFA` y `#B8B8B8`. |
 | Marca y acción | Amarillo `#FFB200` con texto negro. Como texto sobre fondo claro se usa `#855800` para mantener contraste. |
 | Foco y alertas | Foco `#111111` en claro y `#FFB200` en oscuro; error `#A52222`. Combinar con texto o icono. |

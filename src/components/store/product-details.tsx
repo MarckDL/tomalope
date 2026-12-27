@@ -47,7 +47,7 @@ export function ProductDetails({ product, demo = false }: { product: ProductView
         <h1>{product.name}</h1>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2" role="status">
           <p key={variant.priceInCents} className="animate-in text-2xl font-bold duration-300 fade-in">{formatPrice(variant.priceInCents)}</p>
-          <Badge variant="outline" className={variant.available ? "border-link text-link" : "border-warning text-warning"}>
+          <Badge variant={variant.available ? "default" : "outline"} className={variant.available ? "" : "border-warning text-warning"}>
             {variant.available ? "Disponible" : "Agotado"}
           </Badge>
         </div>

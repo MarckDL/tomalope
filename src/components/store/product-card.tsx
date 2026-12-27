@@ -18,7 +18,7 @@ export function ProductCard({ product, priority }: {
   const [open, setOpen] = useState(false);
   const link = useRef<HTMLAnchorElement>(null);
   const small = photo && { ...photo, src: photo.smallSrc ?? photo.src };
-  const stock = <Badge variant="outline" className={available ? "border-link text-link" : "border-warning text-warning"}>{available ? "Disponible" : "Agotado"}</Badge>;
+  const stock = <Badge variant={available ? "default" : "outline"} className={available ? "" : "border-warning text-warning"}>{available ? "Disponible" : "Agotado"}</Badge>;
 
   return (
     <Card className="group h-full gap-0 py-0 transition duration-300 hover:-translate-y-1 hover:shadow-lg">
