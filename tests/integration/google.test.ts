@@ -21,7 +21,7 @@ beforeAll(() => {
   auth = createAuthProbe(connection.db, origin, process.env.BETTER_AUTH_SECRET!, false, () => {}, {
     clientId: "cliente-sintetico", clientSecret: "secreto-sintetico",
     verifyIdToken: async () => true,
-    getUserInfo: async () => ({ user: { id: profile, email: profile, name: "Google", emailVerified: true }, data: { sub: profile } as never }),
+    getUserInfo: async () => ({ user: { email: profile, name: "Google", emailVerified: true }, data: { sub: profile } as never }),
   });
 });
 afterAll(async () => {
