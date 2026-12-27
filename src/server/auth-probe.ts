@@ -5,6 +5,7 @@ import { APIError, createAuthMiddleware } from "better-auth/api";
 import { twoFactor } from "better-auth/plugins";
 import type { GoogleOptions } from "better-auth/social-providers";
 import { eq } from "drizzle-orm";
+import { customerName } from "../modules/identity/customer-name";
 import { hasOwnerAccess } from "../modules/identity/owner-access";
 import type { Database } from "./db/connection";
 import * as schema from "./db/schema";
@@ -50,8 +51,8 @@ export function createAuthProbe(
     hooks: {
       before: createAuthMiddleware(async (context) => {
         if (context.path !== "/sign-up/email" || allowProvisioning) return;
-        const name = typeof context.body?.name === "string" ? context.body.name.trim() : "";
-        if (!name || name.length > 100 || /\p{Cc}/u.test(name)) throw new APIError("BAD_REQUEST", { message: "Nombre inválido." });
+        const name = customerName(context.body?.name);
+        if (!name) throw new APIError("BAD_REQUEST", { message: "Nombre inválido." });
         return { context: { body: { ...context.body, name, image: "", password: randomBytes(32).toString("hex") } } };
       }),
     },

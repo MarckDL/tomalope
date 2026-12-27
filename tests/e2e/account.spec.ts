@@ -44,15 +44,20 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await expect(page.getByRole("button", { name: "¡Listo!" })).toBeVisible();
 
     await expect(page).toHaveURL(/\/cuenta$/);
-    await expect(page.getByText(email)).toBeVisible();
-    await expect(page.getByRole("link", { name: "Mi cuenta" })).toBeVisible();
+    await expect(page.getByRole("main").getByText(email)).toBeVisible();
+    await expect(page.getByRole("button", { name: "Mi cuenta: Cliente" })).toBeVisible();
     await axe();
+    await page.getByLabel("Nombre").fill("Marta de prueba");
+    await page.getByRole("button", { name: "Guardar cambios" }).click();
+    await expect(page.getByRole("status")).toHaveText("Datos guardados.");
+    await expect(page.getByRole("button", { name: "Mi cuenta: Marta" })).toBeVisible();
     await page.goto("/admin/catalogo");
     await expect(page.getByLabel("Nuevo producto")).toHaveCount(0);
     await expect(page.getByRole("heading", { name: /catálogo/i })).toHaveCount(0);
 
     await page.goto("/cuenta");
-    await page.getByRole("button", { name: "Cerrar sesión" }).click();
+    await page.getByRole("button", { name: "Mi cuenta: Marta" }).click();
+    await page.getByRole("menuitem", { name: "Cerrar sesión" }).click();
     await expect(page).toHaveURL(/\/ingresar$/);
     await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Ingresar" })).toBeVisible();
   } finally {
