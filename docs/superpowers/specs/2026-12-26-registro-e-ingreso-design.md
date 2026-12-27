@@ -13,3 +13,5 @@ Estado: aprobado el 26 de diciembre. Cubre la primera parte de RF-03.
 - Cada cuenta nueva recibe el rol `customer`. El panel sigue exigiendo rol `owner` y MFA en `/admin/acceso`.
 
 **Fuera de alcance.** Recuperar contraseña, direcciones, carrito, DNI, códigos de respaldo.
+
+**Cambio (26 de diciembre).** El registro pide solo nombre y correo; la contraseña se crea en `/crear-clave` desde el enlace enviado por Resend. Sustituye la contraseña en el registro, porque permitía reservar correos ajenos.

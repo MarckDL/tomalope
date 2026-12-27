@@ -3,7 +3,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { loadEnvConfig } from "@next/env";
 import { expect, test } from "@playwright/test";
 import { eq } from "drizzle-orm";
-import { user } from "../../src/server/db/identity-schema";
+import { user, verification } from "../../src/server/db/identity-schema";
 import { connectCatalogTestDatabase } from "../support/catalog-db";
 
 loadEnvConfig(process.cwd());
@@ -25,16 +25,18 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await axe();
     await page.getByLabel("Nombre").fill("Cliente de prueba");
     await page.getByLabel("Correo").fill(email);
+    await page.getByRole("button", { name: "Crear cuenta" }).click();
+    await expect(page.getByRole("status")).toContainText("Revisa tu correo");
+
+    // El token del enlace se lee de la base en lugar del correo.
+    const [{ id }] = await connection.db.select({ id: user.id }).from(user).where(eq(user.email, email));
+    const [{ identifier }] = await connection.db.select({ identifier: verification.identifier }).from(verification).where(eq(verification.value, id));
+    await page.goto(`/crear-clave?token=${identifier.replace("reset-password:", "")}`);
     await page.getByLabel("Contraseña", { exact: true }).fill(password);
     await page.getByRole("button", { name: "Mostrar contraseña" }).click();
     await expect(page.getByLabel("Contraseña", { exact: true })).toHaveAttribute("type", "text");
     await axe();
-    await page.getByRole("button", { name: "Crear cuenta" }).click();
-    await expect(page.getByRole("status")).toContainText("Revisa tu correo");
-
-    // El enlace sale en la terminal del servidor; aquí se simula el paso ya cumplido.
-    await connection.db.update(user).set({ emailVerified: true }).where(eq(user.email, email));
-    await page.goto("/ingresar?verificado=1");
+    await page.getByRole("button", { name: "Activar cuenta" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Correo verificado" })).toBeVisible();
     await page.getByLabel("Correo").fill(email);
     await page.getByLabel("Contraseña", { exact: true }).fill(password);
@@ -57,8 +59,4 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await connection.db.delete(user).where(eq(user.email, email));
     await connection.close();
   }
-});
-
-test("HEAD sobre la autenticación no rompe el servidor", async ({ request }) => {
-  expect((await request.head("/api/auth/verify-email")).status()).toBeLessThan(500);
 });

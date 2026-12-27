@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { drizzleAdapter } from "@better-auth/drizzle-adapter";
 import { betterAuth } from "better-auth";
 import { APIError, createAuthMiddleware } from "better-auth/api";
@@ -7,14 +8,19 @@ import { hasOwnerAccess } from "../modules/identity/owner-access";
 import type { Database } from "./db/connection";
 import * as schema from "./db/schema";
 
-export const VERIFIED_PATH = "/ingresar?verificado=1";
-
 // allowProvisioning es solo para el alta de propietarios por consola: sin verificación ni límite de intentos.
 export function createAuthProbe(
   db: Database, baseURL: string, secret: string, allowProvisioning = true,
-  sendVerification?: (email: string, url: string) => void,
+  sendLink?: (email: string, url: string) => void | Promise<void>,
 ) {
-  return betterAuth({
+  // La contraseña la crea quien abre el correo: así nadie puede reservar una cuenta ajena.
+  const sendPasswordLink = async ({ user }: { user: { email: string } }) => {
+    await auth.api.requestPasswordReset({ body: { email: user.email } });
+  };
+  const auth: { handler: (request: Request) => Promise<Response>; api: { requestPasswordReset: (input: { body: { email: string } }) => Promise<unknown> } } = build();
+  return auth as unknown as ReturnType<typeof build>;
+
+  function build() { return betterAuth({
     appName: "Tomalope",
     baseURL,
     secret,
@@ -22,24 +28,26 @@ export function createAuthProbe(
     emailAndPassword: {
       enabled: true,
       // Sin forma de enviar el enlace nadie podría verificar: el registro se cierra.
-      disableSignUp: !allowProvisioning && !sendVerification,
+      disableSignUp: !allowProvisioning && !sendLink,
       requireEmailVerification: !allowProvisioning,
       minPasswordLength: 10,
-    },
-    emailVerification: sendVerification && {
-      sendOnSignIn: true,
-      sendVerificationEmail: async ({ user, url }) => {
-        const link = new URL(url);
-        link.searchParams.set("callbackURL", VERIFIED_PATH);
-        sendVerification(user.email, link.toString());
+      revokeSessionsOnPasswordReset: true,
+      sendResetPassword: sendLink && (async ({ user, token }) => {
+        await sendLink(user.email, `${new URL(baseURL).origin}/crear-clave?token=${token}`);
+      }),
+      // Registrar de nuevo un correo envía otro enlace: sirve para recuperar la cuenta.
+      onExistingUserSignUp: sendLink && sendPasswordLink,
+      onPasswordReset: async ({ user }) => {
+        await db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.id, user.id));
       },
     },
+    emailVerification: sendLink && { sendOnSignIn: true, sendVerificationEmail: sendPasswordLink },
     hooks: {
       before: createAuthMiddleware(async (context) => {
         if (context.path !== "/sign-up/email" || allowProvisioning) return;
         const name = typeof context.body?.name === "string" ? context.body.name.trim() : "";
         if (!name || name.length > 100 || /\p{Cc}/u.test(name)) throw new APIError("BAD_REQUEST", { message: "Nombre inválido." });
-        return { context: { body: { ...context.body, name, image: "" } } };
+        return { context: { body: { ...context.body, name, image: "", password: randomBytes(32).toString("hex") } } };
       }),
     },
     databaseHooks: allowProvisioning ? undefined : {
@@ -50,7 +58,7 @@ export function createAuthProbe(
     rateLimit: { enabled: !allowProvisioning },
     session: { cookieCache: { enabled: false } },
     plugins: [twoFactor({ trustDeviceMaxAge: 0 })],
-  });
+  }); }
 }
 
 export async function getOwnerSession(

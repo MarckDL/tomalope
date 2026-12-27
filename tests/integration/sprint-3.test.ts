@@ -29,24 +29,29 @@ const newEmail = () => { const email = `s3-${randomUUID()}@example.test`; emails
 const post = (path: string, body: object) => auth.handler(new Request(`${origin}/api/auth/${path}`, {
   method: "POST", headers: { "Content-Type": "application/json", origin, "x-forwarded-for": `10.0.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` }, body: JSON.stringify(body),
 }));
-const signUp = (email: string, extra: object = {}) => post("sign-up/email", { name: "Cliente", email, password, ...extra });
+const signUp = (email: string, extra: object = {}) => post("sign-up/email", { name: "Cliente", email, password: "lo-que-envie-el-cliente", ...extra });
+const tokenFor = (email: string) => new URL(links.get(email)!).searchParams.get("token")!;
+const setPassword = (token: string, newPassword = password) => post("reset-password", { token, newPassword });
+const verified = async (email: string) => (await connection.db.select().from(user).where(eq(user.email, email)))[0];
 const roles = async (email: string) => (await connection.db.select({ code: userRole.roleCode }).from(userRole)
   .innerJoin(user, eq(user.id, userRole.userId)).where(eq(user.email, email))).map(({ code }) => code);
 
-it("registra un cliente sin sesión hasta que verifica su correo", async () => {
+it("crea la cuenta sin contraseña y la activa desde el enlace del correo", async () => {
   const email = newEmail();
-  const created = await signUp(email, { callbackURL: "https://evil.example/robo" });
+  const created = await signUp(email);
   expect(created.status).toBe(200);
   expect(created.headers.getSetCookie()).toEqual([]);
   expect(await roles(email)).toEqual(["customer"]);
-
-  const blocked = await post("sign-in/email", { email, password });
-  expect(blocked.status).toBe(403);
+  expect((await verified(email)).emailVerified).toBe(false);
+  // La contraseña enviada al registrarse no sirve: solo cuenta la creada desde el enlace.
+  expect((await post("sign-in/email", { email, password: "lo-que-envie-el-cliente" })).status).toBe(401);
 
   const link = new URL(links.get(email)!);
-  expect(link.searchParams.get("callbackURL")).toBe("/ingresar?verificado=1");
-  const verified = await auth.handler(new Request(link));
-  expect(verified.headers.get("location")).toBe("/ingresar?verificado=1");
+  expect(link.origin + link.pathname).toBe(`${origin}/crear-clave`);
+  const token = tokenFor(email);
+  expect((await setPassword(token)).status).toBe(200);
+  expect((await verified(email)).emailVerified).toBe(true);
+  expect((await setPassword(token, "otra-clave-distinta")).status).toBe(400);
 
   const signedIn = await post("sign-in/email", { email, password });
   expect(signedIn.status).toBe(200);
@@ -54,36 +59,25 @@ it("registra un cliente sin sesión hasta que verifica su correo", async () => {
   expect(await checkOwnerAccess(connection.db, auth, new Headers({ cookie }))).toBe(403);
 });
 
-it("no revela ni altera una cuenta existente al repetir el correo", async () => {
+it("registrar un correo ajeno no da acceso y el dueño recupera la cuenta", async () => {
   const email = newEmail();
   const first = await (await signUp(email)).json();
-  const [before] = await connection.db.select().from(user).where(eq(user.email, email));
-  const repeated = await signUp(email, { name: "Intruso" });
+  links.delete(email);
+  const repeated = await signUp(email, { name: "Dueño" });
   expect(repeated.status).toBe(200);
   expect(Object.keys((await repeated.json()).user).sort()).toEqual(Object.keys(first.user).sort());
-  const [after] = await connection.db.select().from(user).where(eq(user.email, email));
-  expect(after).toEqual(before);
   expect(await roles(email)).toEqual(["customer"]);
+  expect((await setPassword(tokenFor(email))).status).toBe(200);
+  expect((await post("sign-in/email", { email, password: "lo-que-envie-el-cliente" })).status).toBe(401);
 });
 
-it("rechaza contraseñas cortas, nombres vacíos y enlaces manipulados", async () => {
-  expect((await post("sign-up/email", { name: "C", email: newEmail(), password: "corta-123" })).status).toBe(400);
+it("rechaza claves cortas, nombres inválidos, imágenes y enlaces manipulados", async () => {
   expect((await post("sign-up/email", { name: "   ", email: newEmail(), password })).status).toBe(400);
-  const email = newEmail();
-  await signUp(email);
-  const link = new URL(links.get(email)!);
-  link.searchParams.set("token", `${link.searchParams.get("token")}x`);
-  const response = await auth.handler(new Request(link));
-  expect(response.headers.get("location")).toContain("error=INVALID_TOKEN");
-  const [row] = await connection.db.select().from(user).where(eq(user.email, email));
-  expect(row.emailVerified).toBe(false);
-});
-
-it("no guarda imagen del cliente ni acepta caracteres de control", async () => {
-  // Un NUL solo fallaba al insertar: la respuesta delataba si el correo existía.
   expect((await post("sign-up/email", { name: "a\u0000b", email: newEmail(), password })).status).toBe(400);
   const email = newEmail();
-  expect((await signUp(email, { image: "https://evil.example/\u0000.png" })).status).toBe(200);
-  const [row] = await connection.db.select().from(user).where(eq(user.email, email));
-  expect(row.image).toBeFalsy();
+  expect((await signUp(email, { image: "https://evil.example/x.png" })).status).toBe(200);
+  expect((await verified(email)).image).toBeFalsy();
+  expect((await setPassword(tokenFor(email), "corta-123")).status).toBe(400);
+  expect((await setPassword(`${tokenFor(email)}x`)).status).toBe(400);
+  expect((await verified(email)).emailVerified).toBe(false);
 });

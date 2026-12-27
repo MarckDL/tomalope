@@ -64,11 +64,11 @@ Verificado el 26 de diciembre en la laptop con PostgreSQL 18.6 de Compose: pasan
 
 ## Avance de S3
 
-Primera entrega (26 de diciembre): registro con verificación de correo, ingreso, cuenta y cierre de sesión ([diseño](superpowers/specs/2026-12-26-registro-e-ingreso-design.md)). Pendiente: proveedor de correo, recuperación de contraseña, direcciones, decisión del DNI, carrito persistente y códigos de respaldo del propietario.
+Primera entrega (26 de diciembre): registro con verificación de correo, ingreso, cuenta y cierre de sesión ([diseño](superpowers/specs/2026-12-26-registro-e-ingreso-design.md)). La contraseña se crea desde el enlace del correo (Resend), lo que también sirve para recuperarla. Pendiente: direcciones, decisión del DNI, carrito persistente y códigos de respaldo del propietario.
 
 Antes de activar un proveedor de correo (hoy el registro solo funciona en local):
 
-- La contraseña debe fijarla quien controla el buzón. Ahora alguien puede registrar un correo ajeno con su contraseña y, si el dueño abre el enlace, la cuenta queda verificada para el intruso.
-- Las cuentas sin verificar deben caducar o poder recuperarse; hoy retienen el correo.
+- Verificar un dominio propio en el proveedor de correo (Resend); sin él solo llega a la cuenta del titular.
+- Limpiar las cuentas que nunca se activaron.
 - Configurar la IP real según el alojamiento para que el límite de intentos no se evada ni bloquee a todos.
 - Guardar el rol `customer` en la misma transacción que la cuenta.

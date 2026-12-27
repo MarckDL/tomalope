@@ -39,7 +39,9 @@ PostgreSQL escucha en `127.0.0.1:55432`. Si cambias ese puerto en `.env`, actual
 
 ## Cuentas de clientes
 
-En `/registro` un comprador crea su cuenta y en `/ingresar` entra a `/cuenta`. No hay proveedor de correo: con `APP_URL` local, el enlace de verificación aparece en la terminal del servidor (`[correo local]`); con cualquier otra dirección el registro queda cerrado. Aplica antes `pnpm db:migrate`.
+En `/registro` un comprador deja nombre y correo y recibe un enlace para crear su contraseña (`/crear-clave`); después entra en `/ingresar`. Registrar de nuevo el mismo correo envía otro enlace. Aplica antes `pnpm db:migrate`.
+
+Para enviar correos reales, pon tu clave de [Resend](https://resend.com) en `EMAIL_API_KEY` dentro de `.env` y reinicia. Sin clave y con `APP_URL` local, el enlace aparece en la terminal (`[correo local]`).
 
 ## Panel de propietarios
 

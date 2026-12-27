@@ -1,12 +1,13 @@
 import { createAuthProbe, getOwnerSession } from "./auth-probe";
 import { getDatabase } from "./db/runtime";
+import { sendPasswordEmail } from "./mail";
 
 let auth: ReturnType<typeof createAuthProbe> | undefined;
 
 const isLocal = (hostname: string) => ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
 
-// Aún no hay proveedor de correo: el enlace solo se imprime en un entorno local.
-export const signUpEnabled = () => isLocal(new URL(ownerAuthConfig().origin).hostname);
+// Sin proveedor de correo, el enlace solo se imprime en un entorno local.
+export const signUpEnabled = () => Boolean(process.env.EMAIL_API_KEY) || isLocal(new URL(ownerAuthConfig().origin).hostname);
 
 export function ownerAuthConfig() {
   const url = new URL(process.env.APP_URL ?? "");
@@ -21,9 +22,7 @@ export function ownerAuthConfig() {
 
 export function getOwnerAuth() {
   const { origin, secret } = ownerAuthConfig();
-  auth ??= createAuthProbe(getDatabase(), origin, secret, false, signUpEnabled()
-    ? (email, link) => console.log(`[correo local] Verifica ${email}: ${link}`)
-    : undefined);
+  auth ??= createAuthProbe(getDatabase(), origin, secret, false, signUpEnabled() ? sendPasswordEmail : undefined);
   return auth;
 }
 
