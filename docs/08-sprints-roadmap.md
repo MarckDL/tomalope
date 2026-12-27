@@ -72,6 +72,8 @@ Tercera entrega (27 de diciembre): carrito persistente por cuenta (RF-04), con p
 
 **Decisión del propietario para S4:** el stock se descuenta cuando la compra termina de procesarse; el carrito no aparta unidades. Antes de S5 hay que decidir qué pasa si dos personas pagan a la vez la última unidad (la fila de S4 preveía reservar al crear el pedido). De S3 quedan direcciones, DNI y códigos de respaldo.
 
+Aplazado por decisión del propietario (27 de diciembre), pendiente para cerrar S3: dirección y celular en Mi cuenta, decisión sobre el DNI (RF-03 lo exige para comprar) y códigos de respaldo del propietario.
+
 Antes de activar un proveedor de correo (hoy el registro solo funciona en local):
 
 - Verificar un dominio propio en el proveedor de correo (Resend); sin él solo llega a la cuenta del titular.
