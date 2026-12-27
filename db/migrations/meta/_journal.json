@@ -22,6 +22,20 @@
       "when": 1798330515244,
       "tag": "0002_verifica_propietarios",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1798391940083,
+      "tag": "0003_variante_activa_unica",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1798391940770,
+      "tag": "0004_protege_historial",
+      "breakpoints": true
     }
   ]
 }

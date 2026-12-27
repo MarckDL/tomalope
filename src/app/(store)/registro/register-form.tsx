@@ -27,7 +27,7 @@ export function RegisterForm() {
     </div>
   );
   return (
-    <form className="grid gap-4" onSubmit={(event) => {
+    <form method="post" className="grid gap-4" onSubmit={(event) => {
       event.preventDefault();
       const data = new FormData(event.currentTarget);
       startTransition(() => action(data));

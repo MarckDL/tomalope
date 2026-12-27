@@ -28,7 +28,7 @@ export function OwnerLogin() {
     }
   }, { challenge: false } satisfies State);
   return (
-    <form className="grid gap-3" key={state.challenge ? "code" : "login"} onSubmit={(event) => {
+    <form method="post" className="grid gap-3" key={state.challenge ? "code" : "login"} onSubmit={(event) => {
       event.preventDefault();
       const data = new FormData(event.currentTarget);
       startTransition(() => action(data));

@@ -1,10 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 
 export function GoogleButton() {
   const [state, setState] = useState<"idle" | "busy" | "error">("idle");
+  // Al volver atrás desde Google la página se restaura tal cual: el botón debe reactivarse.
+  useEffect(() => {
+    const reset = () => setState("idle");
+    window.addEventListener("pageshow", reset);
+    return () => window.removeEventListener("pageshow", reset);
+  }, []);
   async function signIn() {
     setState("busy");
     try {

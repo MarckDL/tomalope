@@ -77,6 +77,9 @@ it("comprueba publicación, unicidad, precio, stock y visibilidad", async () => 
     expect(await publicProduct(db, slug)).toMatchObject({ variants: [{ priceInCents: 5225, available: true }, { available: false }] });
     await archiveVariant(db, id, v2);
     expect((await publicProduct(db, slug))?.variants).toHaveLength(1);
+    // La combinación archivada se puede volver a crear.
+    await saveVariant(db, actor, id, form({ sku: `C-${actor}`, price: "80", options: "Capacidad: 750 ml\nColor: Azul" }));
+    expect((await publicProduct(db, slug))?.variants).toHaveLength(2);
     await setPublication(db, id, "archived");
     expect(await publicProduct(db, slug)).toBeNull();
     expect(await publicImage(db, image, "large")).toBeUndefined();
@@ -141,3 +144,9 @@ it("mantiene el enrolamiento al reintentar y da rol de propietario tras MFA", as
     if (id) await db.delete(user).where(eq(user.id, id));
   }
 }, 20_000);
+
+it("la identidad de la aplicación no puede reescribir el historial", async () => {
+  for (const statement of ["delete from stock_movements", "update stock_movements set reason = 'x'", "delete from price_history"]) {
+    await expect(connection.db.execute(statement)).rejects.toMatchObject({ cause: { code: "42501" } });
+  }
+});

@@ -13,6 +13,12 @@ export function FormSelect({ label, name, options, defaultValue = "", emptyLabel
 }) {
   const id = useId();
   const [value, setValue] = useState(defaultValue);
+  // Sigue a la URL sin volver a montarse, para no perder el foco.
+  const [seen, setSeen] = useState(defaultValue);
+  if (seen !== defaultValue) {
+    setSeen(defaultValue);
+    setValue(defaultValue);
+  }
   const current = options.find((option) => option.value === value)?.label ?? emptyLabel;
   return (
     <div className="grid min-w-0 content-start gap-1.5">

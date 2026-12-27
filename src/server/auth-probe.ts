@@ -45,6 +45,8 @@ export function createAuthProbe(
     },
     emailVerification: sendLink && { sendOnSignIn: true, sendVerificationEmail: sendPasswordLink },
     socialProviders: google ? { google } : undefined,
+    // Sin esto, un estado de Google vencido acaba en /api/auth/error, que no existe.
+    onAPIError: { errorURL: `${new URL(baseURL).origin}/ingresar?google=1` },
     hooks: {
       before: createAuthMiddleware(async (context) => {
         if (context.path !== "/sign-up/email" || allowProvisioning) return;

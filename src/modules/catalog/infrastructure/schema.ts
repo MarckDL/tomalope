@@ -38,7 +38,8 @@ export const variant = pgTable("variants", {
   price: cents("price_in_cents").notNull(),
   archived: boolean("archived").notNull().default(false),
 }, (t) => [
-  unique("variants_combination_unique").on(t.productId, t.signature),
+  // Una variante archivada no bloquea su combinación.
+  uniqueIndex("variants_combination_unique").on(t.productId, t.signature).where(sql`not ${t.archived}`),
   unique("variants_product_id_unique").on(t.productId, t.id),
   check("variants_price_valid", sql`${t.price} between 1 and 99999999999`),
 ]);

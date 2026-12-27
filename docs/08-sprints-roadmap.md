@@ -72,3 +72,10 @@ Antes de activar un proveedor de correo (hoy el registro solo funciona en local)
 - Limpiar las cuentas que nunca se activaron.
 - Configurar la IP real según el alojamiento para que el límite de intentos no se evada ni bloquee a todos.
 - Guardar el rol `customer` en la misma transacción que la cuenta.
+
+Hallazgos de la revisión del 27 de diciembre aún abiertos:
+
+- Las opciones de variante se muestran en minúsculas («XL» aparece como «xl»): guardar el texto original y comparar en minúsculas.
+- Un propietario que pierda el autenticador no tiene recuperación (códigos de respaldo pendientes).
+- El restablecimiento de contraseña admite 10 caracteres también para propietarios; el alta exige 14.
+- La política de contenido solo restringe marcos, `base` y objetos; ajustarla completa junto con el checkout.

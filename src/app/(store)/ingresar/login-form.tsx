@@ -37,7 +37,7 @@ export function LoginForm() {
     return () => clearTimeout(timer);
   }, [done, router]);
   return (
-    <form className="grid gap-4" data-state={done ? "done" : pending ? "pending" : error ? "error" : undefined} onSubmit={(event) => {
+    <form method="post" className="grid gap-4" data-state={done ? "done" : pending ? "pending" : error ? "error" : undefined} onSubmit={(event) => {
       event.preventDefault();
       const data = new FormData(event.currentTarget);
       startTransition(() => action(data));

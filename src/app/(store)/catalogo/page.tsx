@@ -18,7 +18,7 @@ export default async function Catalog({ searchParams }: PageProps<"/catalogo">) 
       <div className="flex flex-wrap items-end justify-between gap-4 lg:col-span-2">
         <div>
           <h1 className="font-black tracking-tighter uppercase">Catálogo</h1>
-          <p className="mt-1 text-sm text-muted-foreground" role="status">{total === 1 ? "1 producto encontrado" : `${total} productos encontrados`}</p>
+          {(products.length > 0 || input.page === 1) && <p className="mt-1 text-sm text-muted-foreground" role="status">{total === 1 ? "1 producto encontrado" : `${total} productos encontrados`}</p>}
         </div>
         <CatalogSort value={input.sort} />
       </div>

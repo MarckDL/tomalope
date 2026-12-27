@@ -10,7 +10,12 @@ export function EditorForm({ action, title, label = title, clearOnSuccess = fals
 }) {
   const [state, run, pending] = useActionState(action, {});
   const ref = useRef<HTMLFormElement>(null);
-  useEffect(() => { if (clearOnSuccess && state.message) ref.current?.reset(); ref.current?.querySelectorAll("[data-edited]").forEach((field) => field.removeAttribute("data-edited")); }, [clearOnSuccess, state]);
+  useEffect(() => {
+    // Tras un error se conserva lo escrito a mano; solo un guardado correcto lo olvida.
+    if (!state.message) return;
+    if (clearOnSuccess) ref.current?.reset();
+    ref.current?.querySelectorAll("[data-edited]").forEach((field) => field.removeAttribute("data-edited"));
+  }, [clearOnSuccess, state]);
   const [confirming, setConfirming] = useState<FormData | null>(null);
   const archiving = title.startsWith("Archivar");
   return <form ref={ref} className="my-6 grid max-w-xl gap-3" aria-label={label} onSubmit={(event) => {

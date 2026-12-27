@@ -113,3 +113,50 @@ test("la portada lleva al catálogo, el buscador funciona y la cabecera no desbo
   await expect(page).toHaveURL(/categoria=aire-libre/);
   await fits();
 });
+
+test("un filtro pulsado mientras se escribe no pierde la búsqueda ni el foco", async ({ page }) => {
+  await page.goto("/catalogo?max=abc");
+  await expect(page.getByRole("slider", { name: /sin límite/ })).toBeVisible();
+  await page.goto("/catalogo");
+  await page.getByRole("searchbox", { name: "Buscar por nombre" }).fill("senda");
+  await page.getByRole("navigation", { name: "Categorías" }).getByRole("link", { name: "Aire libre" }).click();
+  await expect(page).toHaveURL(/q=senda&categoria=aire-libre/);
+  const sort = page.getByRole("combobox", { name: "Ordenar" });
+  await sort.click();
+  await page.getByRole("option", { name: "Precio: mayor a menor" }).click();
+  await expect(page).toHaveURL(/orden=precio-desc/);
+  await expect(sort).toBeFocused();
+});
+
+test("las respuestas llevan cabeceras de seguridad", async ({ request }) => {
+  const headers = (await request.get("/crear-clave")).headers();
+  expect(headers["content-security-policy"]).toContain("frame-ancestors 'none'");
+  expect(headers["referrer-policy"]).toBe("strict-origin-when-cross-origin");
+  expect(headers["x-content-type-options"]).toBe("nosniff");
+});
+
+test("sin JavaScript, la contraseña no acaba en la dirección", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  for (const path of ["/ingresar", "/admin/acceso"]) {
+    await page.goto(path);
+    await page.getByLabel("Correo").fill("alguien@example.com");
+    await page.getByLabel("Contraseña", { exact: true }).fill("secreta-123456");
+    await page.getByLabel("Contraseña", { exact: true }).press("Enter");
+    await page.waitForLoadState();
+    expect(page.url()).not.toContain("secreta");
+  }
+  await context.close();
+});
+
+test("repetir la categoría activa no deja un filtro pendiente", async ({ page }) => {
+  await page.goto("/catalogo?categoria=oficina");
+  const categories = page.getByRole("navigation", { name: "Categorías" });
+  await categories.getByRole("link", { name: "Oficina" }).click();
+  await page.getByRole("button", { name: "Todo" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Aire libre" }).click();
+  await expect(page).toHaveURL(/categoria=aire-libre/);
+  await page.getByRole("combobox", { name: "Ordenar" }).click();
+  await page.getByRole("option", { name: "Precio: menor a mayor" }).click();
+  await expect(page).toHaveURL(/categoria=aire-libre&orden=precio-asc/);
+});

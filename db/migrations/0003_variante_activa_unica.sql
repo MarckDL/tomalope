@@ -1,0 +1,2 @@
+ALTER TABLE "variants" DROP CONSTRAINT "variants_combination_unique";--> statement-breakpoint
+CREATE UNIQUE INDEX "variants_combination_unique" ON "variants" USING btree ("product_id","signature") WHERE not "variants"."archived";
