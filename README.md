@@ -33,7 +33,7 @@ pnpm catalog:seed
 pnpm dev
 ```
 
-Abre [el catálogo](http://localhost:3000). En Termo Senda, cambia la foto y selecciona **750 ml** o **1 litro** para comprobar el precio y la disponibilidad. La [demo estática de S1](http://localhost:3000/demo/termo-senda) sigue disponible sin base de datos. El comando de carga inicial usa datos sintéticos e inserta los dos productos cuando sus slugs están libres.
+Abre [el catálogo](http://localhost:3000). En Termo Senda, cambia la foto y selecciona **750 ml** o **1 litro** para comprobar el precio y la disponibilidad. La [demo estática de S1](http://localhost:3000/demo/termo-senda) sigue disponible sin base de datos. El comando de carga inicial usa datos sintéticos: los dos termos y 21 productos más en Joyería, Moda, Salud y belleza, Tecnología y Hogar (`scripts/demo-products.ts`), con ilustraciones generadas. Solo inserta los que faltan.
 
 PostgreSQL escucha en `127.0.0.1:55432`. Si cambias ese puerto en `.env`, actualiza ambas URLs de conexión. `DATABASE_MIGRATION_URL` se usa para DDL y `DATABASE_URL` identifica al rol de ejecución. Las contraseñas de Compose y el secreto de auth corresponden al entorno sintético local. `docker compose stop postgres` detiene la base local y conserva el volumen.
 

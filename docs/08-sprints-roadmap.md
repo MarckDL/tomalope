@@ -84,6 +84,8 @@ Cada cuenta guarda una dirección, editable en Mi cuenta y en `/comprar`, que mu
 
 Por decisión del propietario (28 de diciembre), S4 se cierra con tarifas provisionales: se configurarán desde el panel de administración en S6. El régimen tributario y el desglose del comprobante se confirman con el contador antes de publicar; los precios mostrados al cliente deben ser finales.
 
+Datos de prueba (28 de diciembre): `pnpm catalog:seed` carga 23 productos en 7 categorías para revisar filtros, paginación, variantes y agotados. La carga del catálogo real sigue en S7.
+
 Antes de activar un proveedor de correo (hoy el registro solo funciona en local):
 
 - Verificar un dominio propio en el proveedor de correo (Resend); sin él solo llega a la cuenta del titular.

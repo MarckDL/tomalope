@@ -66,7 +66,8 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await expect(count(2)).toBeVisible();
     await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));
     await axe();
-    await page.goto("/catalogo");
+    // Buscado por nombre: con el catálogo variado ya no está en la primera página.
+    await page.goto("/catalogo?q=senda");
     await page.getByRole("button", { name: "Agregar Termo Senda al carrito" }).click();
     const dialog = page.getByRole("dialog", { name: "Termo Senda" });
     await page.waitForFunction(() => document.getAnimations().every((animation) => animation.playState !== "running"));

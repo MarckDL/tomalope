@@ -98,8 +98,9 @@ test("la portada lleva al catálogo, el buscador funciona y la cabecera no desbo
   await fits();
   await axe();
   // Ninguna categoría destacada puede acabar en una lista vacía.
-  await page.getByRole("link", { name: "Joyería" }).click();
-  await expect(page.getByRole("link", { name: /Termo Senda/ })).toBeVisible();
+  await page.getByRole("link", { name: "Joyería", exact: true }).click();
+  await expect(page).toHaveURL(/categoria=joyeria/);
+  await expect(page.getByRole("link", { name: /Collar Luna/ })).toBeVisible();
   await page.getByRole("searchbox", { name: "Buscar productos" }).fill("senda");
   await page.getByRole("button", { name: "Buscar en la tienda" }).click();
   await expect(page).toHaveURL(/\/catalogo\?q=senda$/);

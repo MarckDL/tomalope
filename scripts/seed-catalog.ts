@@ -7,6 +7,7 @@ import { addImage, adjustStock, saveProduct, saveVariant, setPublication } from 
 import { category, product } from "../src/modules/catalog/infrastructure/schema";
 import { connectDatabase } from "../src/server/db/connection";
 import { user } from "../src/server/db/identity-schema";
+import { CATEGORIES, illustration, PRODUCTS } from "./demo-products";
 
 const form = (values: Record<string, string>) => {
   const result = new FormData();
@@ -22,6 +23,10 @@ async function main() {
   const demo = getDemoProduct();
   const photos = await Promise.all(demo.images.map(async (image) => ({
     alt: image.alt, asset: await prepareImage(await readFile(`public${image.src}`)),
+  })));
+  const varied = await Promise.all(PRODUCTS.map(async ([name, categorySlug, icon, price, stock, option]) => ({
+    name, categorySlug, price, stock, option, slug: name.normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase().replaceAll(" ", "-"),
+    asset: await prepareImage(await illustration(icon, CATEGORIES[categorySlug].colors)),
   })));
   const connection = connectDatabase(url.href);
   try {
@@ -46,6 +51,22 @@ async function main() {
           if (itemVariant.available) await adjustStock(tx, actor, id, form({ variantId, expected: "0", onHand: "6", reason: "Carga sintética" }));
         }
         for (const { alt, asset } of photos) await addImage(tx, id, alt, asset);
+        await setPublication(tx, id, "published");
+      }
+      for (const [number, item] of varied.entries()) {
+        const [found] = await tx.select({ id: product.id }).from(product).where(eq(product.slug, item.slug));
+        if (found) continue;
+        await tx.insert(category).values({ name: CATEGORIES[item.categorySlug].name, slug: item.categorySlug }).onConflictDoNothing();
+        const [{ id: categoryId }] = await tx.select({ id: category.id }).from(category).where(eq(category.slug, item.categorySlug));
+        const id = await saveProduct(tx, null, form({ categoryId, name: item.name, slug: item.slug, description: `${item.name}: producto de prueba para revisar la tienda. No está a la venta.` }));
+        const [option, values] = item.option ?? ["", [""]];
+        for (const [index, value] of values.entries()) {
+          const variantId = await saveVariant(tx, actor, id, form({
+            sku: `DEMO-${number + 1}-${index + 1}`, price: item.price.toFixed(2), options: option && `${option}: ${value}`,
+          }));
+          if (item.stock) await adjustStock(tx, actor, id, form({ variantId, expected: "0", onHand: String(item.stock), reason: "Carga sintética" }));
+        }
+        await addImage(tx, id, `Ilustración de ${item.name}`, item.asset);
         await setPublication(tx, id, "published");
       }
     });
