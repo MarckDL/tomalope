@@ -82,7 +82,7 @@ Cada cuenta guarda una dirección, editable en Mi cuenta y en `/comprar`, que mu
 
 «Ir a pagar» crea el pedido con copia de precios y dirección y reserva el stock 15 minutos ([ADR 0006](adr/0006-reserva-al-pagar.md)). `/pagar/[id]` simula la pasarela (solo en local), `/pedidos` lista los pedidos propios con su historial y permite cancelar los que no se pagaron (migración `0007`). Pasaron 14 pruebas unitarias, 24 de integración (dos clientes por la última unidad, confirmación y pago repetidos, rechazo, cancelación, vencimiento, precio cambiado, pedido ajeno) y 21 de navegador.
 
-Para cerrar S4 faltan decisiones del propietario: confirmar las tarifas y cómo mostrar los impuestos del total.
+Por decisión del propietario (28 de diciembre), S4 se cierra con tarifas provisionales: se configurarán desde el panel de administración en S6. El régimen tributario y el desglose del comprobante se confirman con el contador antes de publicar; los precios mostrados al cliente deben ser finales.
 
 Antes de activar un proveedor de correo (hoy el registro solo funciona en local):
 
