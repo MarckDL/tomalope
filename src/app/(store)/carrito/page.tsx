@@ -31,11 +31,12 @@ export default async function CartPage() {
   const units = lines.reduce((sum, line) => sum + line.quantity, 0);
   return (
     <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,3fr)] lg:gap-10">
-      <h1 className="font-black tracking-tight lg:col-span-2">Bolsa de compras</h1>
-      <ul className="grid gap-4">
+      <h1 className="text-2xl font-bold lg:col-span-2">Bolsa de compras <span className="font-normal text-muted-foreground">({units} {units === 1 ? "producto" : "productos"})</span></h1>
+      <Card className="gap-0 py-0">
+      <ul className="divide-y">
         {lines.map((line) => (
           <li key={line.variantId}>
-            <Card className="flex-row items-start gap-4 p-4 md:p-5">
+            <div className="flex items-start gap-4 p-4 md:p-5">
               <div className="relative size-20 shrink-0 overflow-hidden rounded-xl bg-muted sm:size-28">
                 {line.photo && <Image src={line.photo.smallSrc ?? line.photo.src} alt="" fill sizes="112px" className="object-cover" unoptimized />}
               </div>
@@ -49,20 +50,24 @@ export default async function CartPage() {
                 {line.problem && <p className="text-sm font-medium text-destructive">{line.problem}</p>}
                 <CartLineControls variantId={line.variantId} name={line.name} quantity={line.quantity} limit={line.limit} />
               </div>
-            </Card>
+            </div>
           </li>
         ))}
       </ul>
-      <Card className="gap-4 p-6 lg:sticky lg:top-6">
-        <h2 className="border-b pb-3 text-xl font-bold">Resumen</h2>
-        <dl className="grid gap-3">
-          <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Subtotal ({units} {units === 1 ? "unidad" : "unidades"})</dt><dd>{formatPrice(subtotal)}</dd></div>
-          <div className="flex justify-between gap-3"><dt className="text-muted-foreground">Envío</dt><dd>Por calcular</dd></div>
-          <div className="flex items-baseline justify-between gap-3 border-t pt-3 font-bold"><dt>Total sin envío</dt><dd className="text-3xl">{formatPrice(subtotal)}</dd></div>
-        </dl>
-        <Button size="lg" className="h-12" disabled aria-describedby="sin-compra">Continuar la compra</Button>
-        <p id="sin-compra" className="text-sm text-muted-foreground">El pago en línea todavía no está disponible.</p>
       </Card>
+      <section aria-labelledby="resumen" className="grid gap-3 lg:sticky lg:top-6">
+        <h2 id="resumen" className="text-xl font-bold">Resumen de la orden</h2>
+        <Card className="gap-4 p-5">
+          <dl className="grid gap-3">
+            <div className="flex justify-between gap-3"><dt>Productos ({units})</dt><dd>{formatPrice(subtotal)}</dd></div>
+            <div className="flex items-baseline justify-between gap-3 border-t pt-3 font-bold"><dt>Total:</dt><dd className="text-2xl">{formatPrice(subtotal)}</dd></div>
+          </dl>
+          {lines.some((line) => line.problem)
+            ? <p className="text-sm text-destructive">Corrige los productos marcados para continuar.</p>
+            : <Button asChild size="lg" className="h-12 rounded-full"><Link href="/comprar">Continuar compra</Link></Button>}
+          <p className="text-sm text-muted-foreground">El envío se calcula en el siguiente paso.</p>
+        </Card>
+      </section>
     </div>
   );
 }

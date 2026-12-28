@@ -17,6 +17,7 @@ export function CartLineControls({ variantId, name, quantity, limit }: { variant
   return (
     <div className="flex flex-wrap items-center gap-4">
       {limit > 0 && <QuantityStepper label={`Cantidad de ${name}`} value={quantity} max={limit} disabled={pending} onChange={(next) => run(() => setCartQuantity(variantId, next))} />}
+      {limit > 0 && <span className="text-xs text-muted-foreground">Máx. {limit} {limit === 1 ? "unidad" : "unidades"}</span>}
       <button type="button" aria-label={`Eliminar ${name}`} disabled={pending} onClick={() => run(() => removeCartLine(variantId))}
         className="min-h-11 text-xs font-bold tracking-wide text-muted-foreground uppercase underline hover:text-destructive">Eliminar</button>
       {error && <p role="alert" className="basis-full text-destructive">{error}</p>}

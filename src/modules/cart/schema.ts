@@ -3,7 +3,7 @@ import { check, integer, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid
 import { user } from "../../server/db/identity-schema";
 import { variant } from "../catalog/infrastructure/schema";
 
-// closedAt lo pondrá el checkout al crear el pedido; hasta entonces hay un solo carrito activo por cliente.
+// Un carrito activo por cliente. Al pagar se quitan las líneas compradas; closedAt queda sin uso por ahora.
 export const cart = pgTable("carts", {
   id: uuid("id").defaultRandom().primaryKey(),
   userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),

@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { Mail, User } from "lucide-react";
+import { Mail, MapPin, User } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { SignOutButton } from "@/components/sign-out-button";
+import { AddressForm } from "@/components/store/address-form";
+import { readAddress } from "@/modules/shipping/address";
+import { getDatabase } from "@/server/db/runtime";
 import { getOwnerAuth } from "@/server/owner-auth";
 import { ProfileForm } from "./profile-form";
 
@@ -13,6 +16,7 @@ export default async function AccountPage() {
   const session = await getOwnerAuth().api.getSession({ headers: await headers() });
   if (!session) redirect("/ingresar");
   const { name, email } = session.user;
+  const address = await readAddress(getDatabase(), session.user.id);
   return (
     <div className="mx-auto grid max-w-3xl gap-6">
       <div>
@@ -31,6 +35,10 @@ export default async function AccountPage() {
           </div>
           <ProfileForm name={name} />
         </div>
+      </Card>
+      <Card className="gap-0 overflow-hidden py-0">
+        <h2 className="flex items-center gap-2 border-b bg-muted px-5 py-4 text-lg font-bold"><MapPin aria-hidden="true" className="size-5 text-link" />Dirección de entrega</h2>
+        <div className="p-5"><AddressForm address={address} name={name} /></div>
       </Card>
       <div className="justify-self-start"><SignOutButton to="/ingresar" variant="outline" /></div>
     </div>

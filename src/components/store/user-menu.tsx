@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { DropdownMenu } from "radix-ui";
-import { ChevronDown, LogOut, User } from "lucide-react";
+import { ChevronDown, LogOut, Package, User } from "lucide-react";
 import { signOut } from "@/components/sign-out-button";
 
 export function UserMenu({ name, email }: { name: string; email: string }) {
@@ -27,6 +27,7 @@ export function UserMenu({ name, email }: { name: string; email: string }) {
             <span className="block truncate text-xs font-normal text-muted-foreground">{email}</span>
           </DropdownMenu.Label>
           <DropdownMenu.Item asChild><Link href="/cuenta" className={item}><User aria-hidden="true" className="size-4" />Mi cuenta</Link></DropdownMenu.Item>
+          <DropdownMenu.Item asChild><Link href="/pedidos" className={item}><Package aria-hidden="true" className="size-4" />Mis pedidos</Link></DropdownMenu.Item>
           <DropdownMenu.Item className={`${item} text-destructive`} onSelect={async () => {
             // Si falla, la página de la cuenta tiene su propio botón con el aviso de error.
             router.replace(await signOut() ? "/ingresar" : "/cuenta");

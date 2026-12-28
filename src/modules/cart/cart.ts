@@ -3,6 +3,7 @@ import type { Database } from "../../server/db/connection";
 import { identifier } from "../catalog/application/input";
 import { photoView } from "../catalog/infrastructure/read";
 import { category, inventory, product, productImage, variant } from "../catalog/infrastructure/schema";
+import { order, orderItem } from "../orders/schema";
 import { cart, cartItem } from "./schema";
 
 export class CartError extends Error {}
@@ -10,16 +11,21 @@ export class CartError extends Error {}
 // El dueño sale siempre de la sesión: ninguna función recibe un id de carrito del cliente.
 const activeCart = (userId: string) => and(eq(cart.userId, userId), isNull(cart.closedAt));
 
+// Lo que este cliente ya apartó en su pedido por pagar sigue siendo suyo: no le resta disponibilidad.
+const freeFor = (userId: string) => sql<number>`${inventory.onHand} - ${inventory.reserved} + coalesce((
+  select sum(${orderItem.quantity}) from ${orderItem} inner join ${order} on ${order.id} = ${orderItem.orderId}
+  where ${order.userId} = ${userId} and ${order.status} = 'pending' and ${orderItem.variantId} = ${inventory.variantId}), 0)`.mapWith(Number);
+
 /** Bloquea el carrito activo (lo crea si falta) para que dos clics no se pisen. */
-async function lockCart(tx: Database, userId: string) {
+export async function lockCart(tx: Database, userId: string) {
   await tx.insert(cart).values({ userId }).onConflictDoNothing();
   const [row] = await tx.select({ id: cart.id }).from(cart).where(activeCart(userId)).for("update");
   return row.id;
 }
 
 /** Unidades que hoy se pueden pedir de una variante publicada; 0 si ya no se vende. */
-async function purchasable(tx: Database, variantId: string) {
-  const [row] = await tx.select({ free: sql<number>`${inventory.onHand} - ${inventory.reserved}`.mapWith(Number) }).from(variant)
+async function purchasable(tx: Database, userId: string, variantId: string) {
+  const [row] = await tx.select({ free: freeFor(userId) }).from(variant)
     .innerJoin(inventory, eq(inventory.variantId, variant.id)).innerJoin(product, eq(product.id, variant.productId))
     .innerJoin(category, eq(category.id, product.categoryId))
     .where(and(eq(variant.id, variantId), eq(variant.archived, false), eq(product.status, "published"), eq(category.archived, false)));
@@ -37,7 +43,7 @@ export function putInCart(db: Database, userId: string, variantId: unknown, quan
     const line = and(eq(cartItem.cartId, cartId), eq(cartItem.variantId, id));
     const [current] = await tx.select().from(cartItem).where(line);
     const total = mode === "add" ? quantity + (current?.quantity ?? 0) : quantity;
-    const limit = await purchasable(tx, id);
+    const limit = await purchasable(tx, userId, id);
     if (limit < 1) throw new CartError("Este producto ya no está disponible.");
     if (total > limit) {
       const stock = limit === 1 ? "Solo queda 1 unidad" : `Solo quedan ${limit} unidades`;
@@ -65,7 +71,7 @@ export async function readCart(db: Database, userId: string) {
     variantId: variant.id, quantity: cartItem.quantity, signature: variant.signature, price: variant.price,
     productId: product.id, name: product.name, slug: product.slug,
     published: sql<boolean>`${product.status} = 'published' and not ${category.archived} and not ${variant.archived}`,
-    free: sql<number>`${inventory.onHand} - ${inventory.reserved}`.mapWith(Number),
+    free: freeFor(userId),
   }).from(cartItem).innerJoin(cart, eq(cart.id, cartItem.cartId)).innerJoin(variant, eq(variant.id, cartItem.variantId))
     .innerJoin(inventory, eq(inventory.variantId, variant.id)).innerJoin(product, eq(product.id, variant.productId))
     .innerJoin(category, eq(category.id, product.categoryId)).where(activeCart(userId))

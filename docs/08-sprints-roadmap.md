@@ -72,7 +72,17 @@ Tercera entrega (27 de diciembre): carrito persistente por cuenta (RF-04), con p
 
 **Decisión del propietario para S4:** el stock se descuenta cuando la compra termina de procesarse; el carrito no aparta unidades. Antes de S5 hay que decidir qué pasa si dos personas pagan a la vez la última unidad (la fila de S4 preveía reservar al crear el pedido). De S3 quedan direcciones, DNI y códigos de respaldo.
 
-Aplazado por decisión del propietario (27 de diciembre), pendiente para cerrar S3: dirección y celular en Mi cuenta, decisión sobre el DNI (RF-03 lo exige para comprar) y códigos de respaldo del propietario.
+Aplazado por decisión del propietario (27 de diciembre), pendiente para cerrar S3: dirección y celular en Mi cuenta (hecho en la primera entrega de S4), decisión sobre el DNI (RF-03 lo exige para comprar) y códigos de respaldo del propietario.
+
+### S4 · primera entrega: dirección, envío y total
+
+Cada cuenta guarda una dirección, editable en Mi cuenta y en `/comprar`, que muestra subtotal, envío y total calculados en el servidor (migración `0006`). Las tarifas son **provisionales**, tomadas de TOMALOPE: gratis desde S/ 180 en Los Olivos, Independencia, Comas y San Martín de Porres; S/ 10 en Villa María del Triunfo, Ventanilla, San Juan de Miraflores y San Juan de Lurigancho; S/ 15 en el resto de Lima y Callao; fuera, se paga al recibir. Departamento, provincia y distrito se eligen de la lista del INEI 2025 (25, 197 y 1891), validada también en el servidor; los datos vienen de `yull23/ubigeos_peru` (MIT, copia en `src/modules/shipping/`). La bolsa y la entrega siguen la estructura de la compra de Falabella: pasos Bolsa, Entrega y Pago, cabecera sin menú y resumen fijo. Esto cubre el pendiente de dirección y celular de S3.
+
+### S4 · segunda entrega: pedidos, reserva y pago simulado
+
+«Ir a pagar» crea el pedido con copia de precios y dirección y reserva el stock 15 minutos ([ADR 0006](adr/0006-reserva-al-pagar.md)). `/pagar/[id]` simula la pasarela (solo en local), `/pedidos` lista los pedidos propios con su historial y permite cancelar los que no se pagaron (migración `0007`). Pasaron 14 pruebas unitarias, 24 de integración (dos clientes por la última unidad, confirmación y pago repetidos, rechazo, cancelación, vencimiento, precio cambiado, pedido ajeno) y 21 de navegador.
+
+Para cerrar S4 faltan decisiones del propietario: confirmar las tarifas y cómo mostrar los impuestos del total.
 
 Antes de activar un proveedor de correo (hoy el registro solo funciona en local):
 

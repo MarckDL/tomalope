@@ -3,6 +3,7 @@ import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { cartCount, putInCart, readCart, removeFromCart } from "../../src/modules/cart/cart";
 import { category, inventory, product, variant } from "../../src/modules/catalog/infrastructure/schema";
+import { readAddress, saveAddress } from "../../src/modules/shipping/address";
 import { user } from "../../src/server/db/identity-schema";
 import { connectCatalogTestDatabase } from "../support/catalog-db";
 
@@ -75,4 +76,13 @@ it("avisa cuando baja el stock o el producto se retira, y no lo suma", async () 
   await expect(putInCart(db, owner, variantId, 1, "add")).rejects.toThrow(/disponible/);
   await removeFromCart(db, owner, variantId);
   expect(await cartCount(db, owner)).toBe(0);
+});
+
+it("cada cliente guarda y lee solo su dirección", async () => {
+  const { db } = connection;
+  const value = { recipient: "Cliente Sintético", phone: "987654321", department: "Lima", province: "Lima", district: "Comas", line: "Av. Prueba 123", reference: "" };
+  await saveAddress(db, owner, value);
+  await saveAddress(db, owner, { ...value, district: "Ate" });
+  expect(await readAddress(db, owner)).toEqual({ ...value, district: "Ate" });
+  expect(await readAddress(db, other)).toBeUndefined();
 });

@@ -4,7 +4,7 @@ import { loadEnvConfig } from "@next/env";
 import { expect, test } from "@playwright/test";
 import { eq } from "drizzle-orm";
 import { user, verification } from "../../src/server/db/identity-schema";
-import { connectCatalogTestDatabase } from "../support/catalog-db";
+import { connectCatalogTestDatabase, deleteOrderData } from "../support/catalog-db";
 
 loadEnvConfig(process.cwd());
 
@@ -82,6 +82,39 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await expect(page.getByRole("group", { name: "Cantidad de Termo Senda" })).toContainText("4");
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
     await axe();
+
+    // Envío y total: sin dirección no hay costo; al guardarla se suma.
+    await page.getByRole("link", { name: "Continuar compra" }).click();
+    await expect(page.getByRole("heading", { name: "¿Dónde recibes tu pedido?" })).toBeVisible();
+    await page.getByLabel("Celular").fill("987654321");
+    await page.getByRole("combobox", { name: "Departamento" }).click();
+    await page.getByRole("option", { name: "Lima" }).click();
+    for (const [field, option] of [["Provincia", "Lima"], ["Distrito", "Miraflores"]]) {
+      await page.getByRole("combobox", { name: field }).click();
+      await page.getByRole("option", { name: option, exact: true }).click();
+    }
+    await page.getByLabel("Dirección").fill("Av. Sintética 123");
+    await page.getByRole("button", { name: "Guardar dirección" }).click();
+    await expect(page.getByText("Envío regular", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Ir a pagar" })).toBeEnabled();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await axe();
+    await expect(page.getByText("Miraflores, Lima, Lima")).toBeVisible();
+    await page.getByRole("button", { name: "Ir a pagar" }).click();
+    await expect(page.getByRole("heading", { name: /Paga tu pedido/ })).toBeVisible();
+    await page.getByRole("button", { name: "Simular pago rechazado" }).click();
+    await expect(page.getByRole("alert").filter({ hasText: "rechazado" })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+    await axe();
+    await page.getByRole("button", { name: "Cancelar pedido" }).click();
+    await expect(page.getByText("Estado: Cancelado")).toBeVisible();
+    await expect(page.getByText("Pago rechazado")).toBeVisible();
+    await axe();
+    await page.goto("/pedidos");
+    await expect(page.getByRole("link", { name: /Pedido N/ })).toBeVisible();
+    await axe();
+    await page.goto("/carrito");
+
     await page.getByRole("button", { name: "Eliminar Termo Senda" }).click();
     await expect(page.getByRole("heading", { name: "Tu bolsa de compras está vacía" })).toBeVisible();
 
@@ -101,6 +134,8 @@ test("un cliente se registra, verifica su correo, ingresa y cierra sesión", asy
     await expect(page).toHaveURL(/\/ingresar$/);
     await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Ingresar" })).toBeVisible();
   } finally {
+    const [created] = await connection.db.select({ id: user.id }).from(user).where(eq(user.email, email));
+    if (created) await deleteOrderData(created.id);
     await connection.db.delete(user).where(eq(user.email, email));
     await connection.close();
   }

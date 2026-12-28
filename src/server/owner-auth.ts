@@ -7,7 +7,8 @@ let auth: ReturnType<typeof createAuthProbe> | undefined;
 const isLocal = (hostname: string) => ["localhost", "127.0.0.1", "[::1]"].includes(hostname);
 
 // Sin proveedor de correo, el enlace solo se imprime en un entorno local.
-export const signUpEnabled = () => Boolean(process.env.EMAIL_API_KEY) || isLocal(new URL(ownerAuthConfig().origin).hostname);
+export const isLocalSite = () => isLocal(new URL(ownerAuthConfig().origin).hostname);
+export const signUpEnabled = () => Boolean(process.env.EMAIL_API_KEY) || isLocalSite();
 
 export function ownerAuthConfig() {
   const url = new URL(process.env.APP_URL ?? "");
